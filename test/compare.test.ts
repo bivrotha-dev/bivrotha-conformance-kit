@@ -4,6 +4,7 @@ import {
   checkStepCase,
   envelopeProblems,
   eventsOf,
+  provenanceProblems,
   type Recorded,
   type ServerCase,
   type StepCase,
@@ -204,5 +205,51 @@ describe("envelope", () => {
       { eventName: "a" },
     ]);
     expect(eventsOf(rec({ body: null }))).toEqual([]);
+  });
+});
+
+describe("provenance", () => {
+  const want = { sdk: "^bivrotha-", sdkVersion: "^\\d+\\.\\d+\\.\\d+$" };
+  const batch = (...events: Record<string, unknown>[]) =>
+    rec({ path: "/v1/batch", body: { events } });
+  it("passes events that name an SDK and a semver", () => {
+    const r = batch({
+      eventName: "a",
+      provenance: { sdk: "bivrotha-js", sdkVersion: "0.4.1" },
+    });
+    expect(provenanceProblems([r], want)).toEqual([]);
+  });
+  it("names the event and the field that is missing or wrong", () => {
+    const r = batch(
+      { eventName: "a", provenance: { sdk: "other", sdkVersion: "0.4.1" } },
+      { eventName: "b" },
+    );
+    const p = provenanceProblems([r], want);
+    expect(p).toHaveLength(3);
+    expect(p[0]).toMatch(/provenance\.sdk of "a" is "other"/);
+    expect(p[2]).toMatch(/provenance\.sdkVersion of "b" is null/);
+  });
+  it("skips the events the SDK builds itself and needs at least one other", () => {
+    const r = batch({ eventName: "$session" }, { eventName: "consent.revoke" });
+    expect(provenanceProblems([r], want)[0]).toMatch(/saw none/);
+  });
+  it("is checked by a server case and a step case", () => {
+    const body = { eventName: "x", provenance: { sdk: "nope", sdkVersion: "1.0.0" } };
+    const c: ServerCase = {
+      name: "p",
+      consent: ["analytics"],
+      responses: [200],
+      calls: [{ op: "track", event: "x", props: {}, subject: {}, purpose: "analytics" }],
+      requests: 1,
+      provenance: want,
+    };
+    const bad = checkServerCase(c, { requests: [rec({ body })], errors: [] });
+    expect(bad.join("\n")).toMatch(/provenance\.sdk of "x"/);
+    const step: StepCase = {
+      name: "p",
+      steps: [{ do: "track", name: "x" }],
+      expect: { provenance: want },
+    };
+    expect(checkStepCase(step, { requests: [batch(body)] }).join("\n")).toMatch(/provenance\.sdk/);
   });
 });

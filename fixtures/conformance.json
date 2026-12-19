@@ -40,6 +40,33 @@
         }
       },
       {
+        "name": "events carry provenance.sdk and sdkVersion",
+        "steps": [
+          {
+            "do": "consent",
+            "state": "granted"
+          },
+          {
+            "do": "track",
+            "name": "a"
+          },
+          {
+            "do": "flush"
+          }
+        ],
+        "expect": {
+          "sent": [
+            [
+              "a"
+            ]
+          ],
+          "provenance": {
+            "sdk": "^bivrotha-[a-z]+(-[a-z]+)*$",
+            "sdkVersion": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+          }
+        }
+      },
+      {
         "name": "queued offline, flushed later: occurredAt unchanged, batch carries sentAt",
         "requires": [
           "timer"
@@ -183,7 +210,6 @@
         "uuidv7": true,
         "body": {
           "eventName": "purchase",
-          "schemaVersion": 1,
           "subject": {
             "accountId": "u"
           },
@@ -303,6 +329,68 @@
             ]
           }
         }
+      },
+      {
+        "name": "events carry provenance.sdk and sdkVersion",
+        "consent": [
+          "analytics"
+        ],
+        "responses": [
+          200
+        ],
+        "calls": [
+          {
+            "op": "track",
+            "event": "purchase",
+            "props": {
+              "a": 1
+            },
+            "subject": {
+              "accountId": "u"
+            },
+            "purpose": "analytics"
+          }
+        ],
+        "requests": 1,
+        "path": "/v1/events",
+        "provenance": {
+          "sdk": "^bivrotha-[a-z]+(-[a-z]+)*$",
+          "sdkVersion": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+        }
+      },
+      {
+        "name": "an event name is sent as given, the edge normalises it (EV-14)",
+        "consent": [
+          "analytics"
+        ],
+        "responses": [
+          200
+        ],
+        "calls": [
+          {
+            "op": "track",
+            "event": "Order Completed",
+            "props": {},
+            "subject": {
+              "accountId": "u"
+            },
+            "purpose": "analytics"
+          }
+        ],
+        "requests": 1,
+        "path": "/v1/events",
+        "uuidv7": true,
+        "body": {
+          "eventName": "Order Completed",
+          "schemaVersion": 1,
+          "subject": {
+            "accountId": "u"
+          },
+          "attributes": {},
+          "purposes": [
+            "PURPOSE_ANALYTICS"
+          ]
+        }
       }
     ]
   },
@@ -311,7 +399,7 @@
     "invariants": {
       "eventId": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "purpose": "PURPOSE_ANALYTICS",
-      "schemaVersion": 1
+      "schemaVersion": null
     },
     "bucket": [
       {
@@ -697,6 +785,33 @@
           "errors": [
             "send"
           ]
+        }
+      },
+      {
+        "name": "events carry provenance.sdk and sdkVersion",
+        "steps": [
+          {
+            "do": "consent",
+            "state": "granted"
+          },
+          {
+            "do": "track",
+            "name": "a"
+          },
+          {
+            "do": "flush"
+          }
+        ],
+        "expect": {
+          "sent": [
+            [
+              "a"
+            ]
+          ],
+          "provenance": {
+            "sdk": "^bivrotha-[a-z]+(-[a-z]+)*$",
+            "sdkVersion": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+          }
         }
       },
       {
@@ -2969,6 +3084,103 @@
         }
       },
       {
+        "name": "sensitive terms reads the public list, pinned to a version",
+        "call": {
+          "op": "sensitiveTerms.get",
+          "version": 2
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/consent/sensitive-terms",
+              "query": {
+                "version": "2"
+              }
+            },
+            "status": 200,
+            "response": {
+              "version": 2,
+              "updatedAt": "2026-12-19",
+              "categories": {}
+            }
+          }
+        ],
+        "result": {
+          "version": 2,
+          "updatedAt": "2026-12-19",
+          "categories": {}
+        }
+      },
+      {
+        "name": "sensitive terms for a version that is not current is a 404",
+        "call": {
+          "op": "sensitiveTerms.get",
+          "version": 1
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/consent/sensitive-terms",
+              "query": {
+                "version": "1"
+              }
+            },
+            "status": 404,
+            "response": {
+              "error": "unknown_version",
+              "message": "only version 2 is served; omit ?version for the current list"
+            }
+          }
+        ],
+        "error": {
+          "status": 404,
+          "code": "unknown_version"
+        }
+      },
+      {
+        "name": "schema settings put sends the item fields",
+        "call": {
+          "op": "schemaSettings.put",
+          "eventName": "listing_view",
+          "subjectMatter": {
+            "title": "item"
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "PUT",
+              "path": "/api/v1/schemas/settings",
+              "body": {
+                "eventName": "listing_view",
+                "subjectMatter": {
+                  "title": "item"
+                }
+              }
+            },
+            "status": 200,
+            "response": {
+              "eventName": "listing_view",
+              "compatibility": "major",
+              "sensitive": {},
+              "subjectMatter": {
+                "title": "item"
+              }
+            }
+          }
+        ],
+        "result": {
+          "eventName": "listing_view",
+          "compatibility": "major",
+          "sensitive": {},
+          "subjectMatter": {
+            "title": "item"
+          }
+        }
+      },
+      {
         "name": "identity contacts list names the subject and returns masked hints only",
         "call": {
           "op": "identity.contacts.list",
@@ -3275,6 +3487,775 @@
         }
       },
       {
+        "name": "integration verify posts the org and the source and answers the envelope to sign",
+        "call": {
+          "op": "integration.verify",
+          "id": "formflow",
+          "orgId": "o",
+          "sourceKey": "acme"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/integrations/formflow/verify",
+              "body": {
+                "orgId": "o",
+                "sourceKey": "acme"
+              }
+            },
+            "status": 200,
+            "response": {
+              "integration": "formflow",
+              "sourceKey": "acme",
+              "ingestUrl": "https://edge/v1/envelope/formflow/acme",
+              "signatureHeader": "X-Bivrotha-Signature",
+              "method": "POST",
+              "eventType": "formflow.conformance.ping",
+              "signing": "X-Bivrotha-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<body>\" keyed with the source's signing secret>",
+              "envelope": {
+                "id": "conformance-1",
+                "type": "formflow.conformance.ping",
+                "product": "formflow",
+                "data": {}
+              },
+              "verified": false,
+              "verifiedAt": null,
+              "lastEventAt": null
+            }
+          }
+        ],
+        "result": {
+          "integration": "formflow",
+          "sourceKey": "acme",
+          "ingestUrl": "https://edge/v1/envelope/formflow/acme",
+          "signatureHeader": "X-Bivrotha-Signature",
+          "method": "POST",
+          "eventType": "formflow.conformance.ping",
+          "signing": "X-Bivrotha-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<body>\" keyed with the source's signing secret>",
+          "envelope": {
+            "id": "conformance-1",
+            "type": "formflow.conformance.ping",
+            "product": "formflow",
+            "data": {}
+          },
+          "verified": false,
+          "verifiedAt": null,
+          "lastEventAt": null
+        }
+      },
+      {
+        "name": "integration verify without a source sends only the org",
+        "call": {
+          "op": "integration.verify",
+          "id": "atlas",
+          "orgId": "o"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/integrations/atlas/verify",
+              "body": {
+                "orgId": "o"
+              }
+            },
+            "status": 200,
+            "response": {
+              "integration": "atlas",
+              "sourceKey": "main",
+              "verified": true,
+              "verifiedAt": "2026-12-19T10:00:00.000Z"
+            }
+          }
+        ],
+        "result": {
+          "integration": "atlas",
+          "sourceKey": "main",
+          "verified": true,
+          "verifiedAt": "2026-12-19T10:00:00.000Z"
+        }
+      },
+      {
+        "name": "sla month names the period in the query",
+        "call": {
+          "op": "billing.sla",
+          "period": "2027-01"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/billing/sla",
+              "query": {
+                "period": "2027-01"
+              }
+            },
+            "status": 200,
+            "response": {
+              "period": "2027-01",
+              "plan": "growth",
+              "eligible": true,
+              "slos": [
+                {
+                  "id": "lookup_availability",
+                  "target": 99.9,
+                  "attained": 99.97,
+                  "met": true
+                },
+                {
+                  "id": "flags_availability",
+                  "target": 99.9,
+                  "attained": 99.95,
+                  "met": true
+                },
+                {
+                  "id": "destinations_availability",
+                  "target": 99.5,
+                  "attained": 99.8,
+                  "met": true
+                },
+                {
+                  "id": "delivery_delay",
+                  "target": 95,
+                  "attained": 98.2,
+                  "met": true
+                }
+              ],
+              "creditPercent": 0,
+              "creditUsd": 0,
+              "status": "none",
+              "effective": true,
+              "effectiveFrom": "2027-01-01",
+              "claimBy": "2027-03-02"
+            }
+          }
+        ],
+        "result": {
+          "period": "2027-01",
+          "plan": "growth",
+          "eligible": true,
+          "slos": [
+            {
+              "id": "lookup_availability",
+              "target": 99.9,
+              "attained": 99.97,
+              "met": true
+            },
+            {
+              "id": "flags_availability",
+              "target": 99.9,
+              "attained": 99.95,
+              "met": true
+            },
+            {
+              "id": "destinations_availability",
+              "target": 99.5,
+              "attained": 99.8,
+              "met": true
+            },
+            {
+              "id": "delivery_delay",
+              "target": 95,
+              "attained": 98.2,
+              "met": true
+            }
+          ],
+          "creditPercent": 0,
+          "creditUsd": 0,
+          "status": "none",
+          "effective": true,
+          "effectiveFrom": "2027-01-01",
+          "claimBy": "2027-03-02"
+        }
+      },
+      {
+        "name": "sla claim sends the period as the POST body",
+        "call": {
+          "op": "billing.claimSla",
+          "period": "2027-02"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/billing/sla/claims",
+              "body": {
+                "period": "2027-02"
+              }
+            },
+            "status": 201,
+            "response": {
+              "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+              "period": "2027-02",
+              "creditPercent": 10,
+              "amountUsd": 9.9,
+              "status": "claimed"
+            }
+          }
+        ],
+        "result": {
+          "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+          "period": "2027-02",
+          "creditPercent": 10,
+          "amountUsd": 9.9,
+          "status": "claimed"
+        }
+      },
+      {
+        "name": "sla claim with no credit due is a 409 error",
+        "call": {
+          "op": "billing.claimSla",
+          "period": "2027-01"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/billing/sla/claims",
+              "body": {
+                "period": "2027-01"
+              }
+            },
+            "status": 409,
+            "response": {
+              "error": "sla_no_credit_due",
+              "message": "Every covered SLO met its target (or was not measured) that month."
+            }
+          }
+        ],
+        "error": {
+          "status": 409,
+          "code": "sla_no_credit_due"
+        }
+      },
+      {
+        "name": "status probes names the component and bucket in the query",
+        "call": {
+          "op": "status.probes",
+          "component": "lookup",
+          "bucket": "1h"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/status/probes",
+              "query": {
+                "component": "lookup",
+                "bucket": "1h"
+              }
+            },
+            "status": 200,
+            "response": {
+              "bucket": "1h",
+              "from": "2027-01-01T00:00:00.000Z",
+              "to": "2027-01-01T01:00:00.000Z",
+              "windows": [
+                {
+                  "component": "lookup",
+                  "region": "us",
+                  "windowStart": "2027-01-01T00:00:00.000Z",
+                  "probes": 60,
+                  "failures": 0,
+                  "availability": 1,
+                  "p50Ms": 21,
+                  "p95Ms": 48,
+                  "p99Ms": 90,
+                  "latencyMet": null
+                }
+              ]
+            }
+          }
+        ],
+        "result": {
+          "bucket": "1h",
+          "from": "2027-01-01T00:00:00.000Z",
+          "to": "2027-01-01T01:00:00.000Z",
+          "windows": [
+            {
+              "component": "lookup",
+              "region": "us",
+              "windowStart": "2027-01-01T00:00:00.000Z",
+              "probes": 60,
+              "failures": 0,
+              "availability": 1,
+              "p50Ms": 21,
+              "p95Ms": 48,
+              "p99Ms": 90,
+              "latencyMet": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "interest aliases set folds spellings onto one value",
+        "call": {
+          "op": "interests.aliases.set",
+          "kind": "brand",
+          "from": [
+            "nike sb",
+            "Nike Inc."
+          ],
+          "to": "Nike"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "PUT",
+              "path": "/api/v1/interests/aliases",
+              "body": {
+                "kind": "brand",
+                "from": [
+                  "nike sb",
+                  "Nike Inc."
+                ],
+                "to": "Nike"
+              }
+            },
+            "status": 200,
+            "response": {
+              "kind": "brand",
+              "to": "nike",
+              "from": [
+                "nike inc",
+                "nike sb"
+              ]
+            }
+          }
+        ],
+        "result": {
+          "kind": "brand",
+          "to": "nike",
+          "from": [
+            "nike inc",
+            "nike sb"
+          ]
+        }
+      },
+      {
+        "name": "interest aliases list with kind and search",
+        "call": {
+          "op": "interests.aliases.list",
+          "kind": "brand",
+          "search": "nike",
+          "limit": 2
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/interests/aliases",
+              "query": {
+                "kind": "brand",
+                "search": "nike",
+                "limit": "2"
+              }
+            },
+            "status": 200,
+            "response": {
+              "items": [
+                {
+                  "kind": "brand",
+                  "to": "nike",
+                  "from": [
+                    "nike inc",
+                    "nike sb"
+                  ]
+                }
+              ],
+              "total": 1,
+              "nextCursor": null
+            }
+          }
+        ],
+        "result": {
+          "items": [
+            {
+              "kind": "brand",
+              "to": "nike",
+              "from": [
+                "nike inc",
+                "nike sb"
+              ]
+            }
+          ],
+          "total": 1,
+          "nextCursor": null
+        }
+      },
+      {
+        "name": "interest aliases remove names the kind and the spelling",
+        "call": {
+          "op": "interests.aliases.remove",
+          "kind": "brand",
+          "from": "Nike SB"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "DELETE",
+              "path": "/api/v1/interests/aliases",
+              "query": {
+                "kind": "brand",
+                "from": "Nike SB"
+              }
+            },
+            "status": 200,
+            "response": {
+              "kind": "brand",
+              "from": "nike sb",
+              "to": "nike"
+            }
+          }
+        ],
+        "result": {
+          "kind": "brand",
+          "from": "nike sb",
+          "to": "nike"
+        }
+      },
+      {
+        "name": "interest aliases apply starts the re-key job",
+        "call": {
+          "op": "interests.aliases.apply"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/interests/aliases/apply"
+            },
+            "status": 202,
+            "response": {
+              "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "jobId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "kind": "interests.alias_apply",
+              "status": "queued",
+              "progress": {},
+              "result": null,
+              "error": null,
+              "createdAt": "2026-12-19T10:00:00.000Z",
+              "startedAt": null,
+              "finishedAt": null
+            }
+          }
+        ],
+        "result": {
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "jobId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "kind": "interests.alias_apply",
+          "status": "queued",
+          "progress": {},
+          "result": null,
+          "error": null,
+          "createdAt": "2026-12-19T10:00:00.000Z",
+          "startedAt": null,
+          "finishedAt": null
+        }
+      },
+      {
+        "name": "interest aliases apply state reports progress",
+        "call": {
+          "op": "interests.aliases.applyState",
+          "jobId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/interests/aliases/apply/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 200,
+            "response": {
+              "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "jobId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "kind": "interests.alias_apply",
+              "status": "running",
+              "progress": {
+                "scanned": 500,
+                "rekeyed": 120
+              },
+              "result": null,
+              "error": null,
+              "createdAt": "2026-12-19T10:00:00.000Z",
+              "startedAt": "2026-12-19T10:00:05.000Z",
+              "finishedAt": null
+            }
+          }
+        ],
+        "result": {
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "jobId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "kind": "interests.alias_apply",
+          "status": "running",
+          "progress": {
+            "scanned": 500,
+            "rekeyed": 120
+          },
+          "result": null,
+          "error": null,
+          "createdAt": "2026-12-19T10:00:00.000Z",
+          "startedAt": "2026-12-19T10:00:05.000Z",
+          "finishedAt": null
+        }
+      },
+      {
+        "name": "interests normalize answers the value, its canonical value and the nodes",
+        "call": {
+          "op": "interests.normalize",
+          "kind": "category",
+          "values": [
+            "Shoes > Running"
+          ]
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/interests/normalize",
+              "body": {
+                "kind": "category",
+                "values": [
+                  "Shoes > Running"
+                ]
+              }
+            },
+            "status": 200,
+            "response": {
+              "items": [
+                {
+                  "input": "Shoes > Running",
+                  "normalized": "shoes > running",
+                  "canonical": "shoes > running",
+                  "nodes": [
+                    "private/category/shoes",
+                    "private/category/shoes > running"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "result": {
+          "items": [
+            {
+              "input": "Shoes > Running",
+              "normalized": "shoes > running",
+              "canonical": "shoes > running",
+              "nodes": [
+                "private/category/shoes",
+                "private/category/shoes > running"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "interest aliases set 422 alias_cycle is a typed error with its code",
+        "call": {
+          "op": "interests.aliases.set",
+          "kind": "brand",
+          "from": [
+            "swoosh"
+          ],
+          "to": "nike"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "PUT",
+              "path": "/api/v1/interests/aliases",
+              "body": {
+                "kind": "brand",
+                "from": [
+                  "swoosh"
+                ],
+                "to": "nike"
+              }
+            },
+            "status": 422,
+            "response": {
+              "error": "alias_cycle",
+              "message": "swoosh is the canonical value of nike; delete that alias first",
+              "fields": [
+                {
+                  "path": "body.from",
+                  "rule": "alias_cycle"
+                }
+              ]
+            }
+          }
+        ],
+        "error": {
+          "status": 422,
+          "code": "alias_cycle"
+        }
+      },
+      {
+        "name": "set an override with half-life, extra values, aliases and inferable",
+        "call": {
+          "op": "aspects.setOverride",
+          "key": "demographics.age_band",
+          "override": {
+            "halfLifeDays": 1,
+            "extraValues": [
+              "new_with_tags"
+            ],
+            "valueAliases": {
+              "nwt": "new_with_tags"
+            },
+            "inferable": false
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "PUT",
+              "path": "/api/v1/aspects/demographics.age_band/override",
+              "query": {},
+              "body": {
+                "halfLifeDays": 1,
+                "extraValues": [
+                  "new_with_tags"
+                ],
+                "valueAliases": {
+                  "nwt": "new_with_tags"
+                },
+                "inferable": false
+              }
+            },
+            "status": 200,
+            "response": {
+              "key": "demographics.age_band",
+              "domain": "demographics",
+              "label": "Age band",
+              "description": "Age range",
+              "type": "enum",
+              "values": [
+                "18-24",
+                "25-34",
+                "new_with_tags"
+              ],
+              "unit": null,
+              "cardinality": "one",
+              "pii": "none",
+              "sensitivity": "personal",
+              "category": null,
+              "explicitConsent": false,
+              "sources": [
+                "declared"
+              ],
+              "halfLifeDays": 1,
+              "purposes": [
+                "analytics"
+              ],
+              "aliases": [],
+              "valueAliases": {
+                "nwt": "new_with_tags"
+              },
+              "enabled": true,
+              "standard": {
+                "label": "Age band",
+                "purposes": [
+                  "analytics"
+                ],
+                "halfLifeDays": null,
+                "values": [
+                  "18-24",
+                  "25-34"
+                ],
+                "valueAliases": null
+              },
+              "override": {
+                "disabled": false,
+                "label": null,
+                "purposes": null,
+                "explicitConsent": null,
+                "halfLifeDays": 1,
+                "extraValues": [
+                  "new_with_tags"
+                ],
+                "valueAliases": {
+                  "nwt": "new_with_tags"
+                },
+                "inferable": false,
+                "updatedAt": "2026-12-19T00:00:00Z"
+              },
+              "valueOrigin": {
+                "18-24": "standard",
+                "25-34": "standard",
+                "new_with_tags": "org"
+              },
+              "inferable": false
+            }
+          }
+        ],
+        "result": {
+          "key": "demographics.age_band",
+          "domain": "demographics",
+          "label": "Age band",
+          "description": "Age range",
+          "type": "enum",
+          "values": [
+            "18-24",
+            "25-34",
+            "new_with_tags"
+          ],
+          "unit": null,
+          "cardinality": "one",
+          "pii": "none",
+          "sensitivity": "personal",
+          "category": null,
+          "explicitConsent": false,
+          "sources": [
+            "declared"
+          ],
+          "halfLifeDays": 1,
+          "purposes": [
+            "analytics"
+          ],
+          "aliases": [],
+          "valueAliases": {
+            "nwt": "new_with_tags"
+          },
+          "enabled": true,
+          "standard": {
+            "label": "Age band",
+            "purposes": [
+              "analytics"
+            ],
+            "halfLifeDays": null,
+            "values": [
+              "18-24",
+              "25-34"
+            ],
+            "valueAliases": null
+          },
+          "override": {
+            "disabled": false,
+            "label": null,
+            "purposes": null,
+            "explicitConsent": null,
+            "halfLifeDays": 1,
+            "extraValues": [
+              "new_with_tags"
+            ],
+            "valueAliases": {
+              "nwt": "new_with_tags"
+            },
+            "inferable": false,
+            "updatedAt": "2026-12-19T00:00:00Z"
+          },
+          "valueOrigin": {
+            "18-24": "standard",
+            "25-34": "standard",
+            "new_with_tags": "org"
+          },
+          "inferable": false
+        }
+      },
+      {
         "name": "preferences.setBatch answers a result per row and one bad row does not stop the others",
         "call": {
           "op": "preferences.setBatch",
@@ -3468,6 +4449,140 @@
       }
     ]
   },
+  "flagContext": {
+    "note": "Flag evaluator context v3 (AJ-67, AJ-68, AJ-69). The evaluation vectors are the `v3` section of sdk/flags-v2-vectors.json (purpose, bucket_by with bucket_id, preference.<key>); every SDK that evaluates flags locally (js, node, react-native) runs them next to the v2 vectors, and the engine crate runs them too. The cases here pin the behaviour around the evaluator. `consent` lists the granted purposes; `flags` are the served flags; `expect.variant` is what a call returns, `expect.exposures` the number of `$exposure` events sent.",
+    "sdks": [
+      "js",
+      "node",
+      "react-native"
+    ],
+    "cases": [
+      {
+        "name": "a necessary flag is served without personalization consent",
+        "flags": [
+          {
+            "key": "release",
+            "purpose": "necessary",
+            "enabled": true,
+            "default_variant": "off",
+            "variants": [
+              {
+                "key": "on",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "consent": [],
+        "bucketId": "id-1",
+        "flag": "release",
+        "expect": {
+          "variant": "on",
+          "exposures": 0
+        }
+      },
+      {
+        "name": "a necessary flag records its exposure only with analytics consent",
+        "flags": [
+          {
+            "key": "release",
+            "purpose": "necessary",
+            "enabled": true,
+            "default_variant": "off",
+            "variants": [
+              {
+                "key": "on",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "consent": [
+          "analytics"
+        ],
+        "bucketId": "id-1",
+        "flag": "release",
+        "expect": {
+          "variant": "on",
+          "exposures": 1
+        }
+      },
+      {
+        "name": "a personalization flag is still closed without personalization consent",
+        "flags": [
+          {
+            "key": "checkout",
+            "enabled": true,
+            "default_variant": "off",
+            "variants": [
+              {
+                "key": "on",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "consent": [
+          "analytics"
+        ],
+        "bucketId": "id-1",
+        "flag": "checkout",
+        "expect": {
+          "variant": "off",
+          "exposures": 0
+        }
+      },
+      {
+        "name": "a necessary flag with no id serves its default and only fixed rules decide",
+        "flags": [
+          {
+            "key": "release",
+            "purpose": "necessary",
+            "enabled": true,
+            "default_variant": "off",
+            "variants": [
+              {
+                "key": "on",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "consent": [],
+        "flag": "release",
+        "expect": {
+          "variant": "off",
+          "exposures": 0
+        }
+      },
+      {
+        "name": "the kill switch wins for a necessary flag",
+        "flags": [
+          {
+            "key": "release",
+            "purpose": "necessary",
+            "enabled": false,
+            "default_variant": "off",
+            "variants": [
+              {
+                "key": "on",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "consent": [
+          "analytics"
+        ],
+        "bucketId": "id-1",
+        "flag": "release",
+        "expect": {
+          "variant": "off",
+          "exposures": 0
+        }
+      }
+    ]
+  },
   "consentErrors": {
     "note": "CS-33. A server SDK revoke with erase maps 403 insufficient_scope (naming the erase scope) and 429 erase_rate_limited (never retried, retryAfter from Retry-After) to its error type. `headers` are the response headers; `error` is matched against the thrown error.",
     "cases": [
@@ -3546,6 +4661,44 @@
           "code": "erase_rate_limited",
           "retryAfter": 1800
         }
+      }
+    ]
+  },
+  "consentMessage": {
+    "note": "CS-23. The string a signed consent write signs (and a CMP receipt, proto/testdata/consent_receipt_at.json): receiptId, subject and noticeVersion lines, then g:<purpose> or d:<purpose> per purpose sorted by name, then t:<issuedAtMs>. Purposes are lower-cased as sent. A server SDK that signs consent.set must produce `message` for these inputs.",
+    "cases": [
+      {
+        "name": "grant and deny sort by purpose name and end with the issue time",
+        "input": {
+          "receiptId": "r2",
+          "subject": "s1",
+          "noticeVersion": "v1",
+          "grant": [
+            "analytics"
+          ],
+          "deny": [
+            "advertising"
+          ],
+          "issuedAtMs": 1700000000123
+        },
+        "message": "r2\ns1\nv1\nd:advertising\ng:analytics\nt:1700000000123\n"
+      },
+      {
+        "name": "names are lower-cased and a later deny of the same name wins",
+        "input": {
+          "receiptId": "r3",
+          "subject": "u 1",
+          "noticeVersion": "api",
+          "grant": [
+            "Analytics",
+            "personalization"
+          ],
+          "deny": [
+            "analytics"
+          ],
+          "issuedAtMs": 1700000000000
+        },
+        "message": "r3\nu 1\napi\nd:analytics\ng:personalization\nt:1700000000000\n"
       }
     ]
   },
@@ -3907,6 +5060,538 @@
       }
     ]
   },
+  "sdkVersions": {
+    "note": "Version guidance (DX-56), every SDK that loads the remote config (browser, react-native, swift, kotlin, flutter, unity, node). A case answers GET /v1/sdk-config with `config` and loads the config `reloads` times. In `config` and `expect`, `$self` stands for the SDK's own provenance name (for example bivrotha-js) and `$own` for its own version, so a case does not change with a release. Then `sdkStatus()` must return {name: $self, version: $own, status, minSupported, recommended} as `expect.status` says, and the client must have logged exactly `expect.logs` lines in total, each containing one of `expect.codes`, the message of the entry when it has one and https://bivrotha.com/docs/sdk-stability. Codes: sdk_below_min_supported (a warning), sdk_update_recommended (an info line). One line per code per process, however often the config reloads. The SDK keeps sending in every case; only disabledSdkVersions stops it. A name with no entry, or a config without sdkVersions, is `ok` with null limits.",
+    "cases": [
+      {
+        "name": "below minSupported warns once with the code and the message",
+        "config": {
+          "sdkVersions": {
+            "$self": {
+              "minSupported": "999.0.0",
+              "recommended": "999.0.0",
+              "message": "Please update"
+            }
+          }
+        },
+        "reloads": 1,
+        "expect": {
+          "status": {
+            "status": "below_min_supported",
+            "minSupported": "999.0.0",
+            "recommended": "999.0.0"
+          },
+          "logs": 1,
+          "codes": [
+            "sdk_below_min_supported"
+          ]
+        }
+      },
+      {
+        "name": "below recommended logs one info line",
+        "config": {
+          "sdkVersions": {
+            "$self": {
+              "minSupported": "0.0.1",
+              "recommended": "999.0.0"
+            }
+          }
+        },
+        "reloads": 1,
+        "expect": {
+          "status": {
+            "status": "update_recommended",
+            "minSupported": "0.0.1",
+            "recommended": "999.0.0"
+          },
+          "logs": 1,
+          "codes": [
+            "sdk_update_recommended"
+          ]
+        }
+      },
+      {
+        "name": "at the recommended version is ok and silent",
+        "config": {
+          "sdkVersions": {
+            "$self": {
+              "minSupported": "0.0.1",
+              "recommended": "$own"
+            }
+          }
+        },
+        "reloads": 1,
+        "expect": {
+          "status": {
+            "status": "ok",
+            "minSupported": "0.0.1",
+            "recommended": "$own"
+          },
+          "logs": 0,
+          "codes": []
+        }
+      },
+      {
+        "name": "the warning is one per process however often the config reloads",
+        "config": {
+          "sdkVersions": {
+            "$self": {
+              "minSupported": "999.0.0"
+            }
+          }
+        },
+        "reloads": 3,
+        "expect": {
+          "status": {
+            "status": "below_min_supported",
+            "minSupported": "999.0.0",
+            "recommended": null
+          },
+          "logs": 1,
+          "codes": [
+            "sdk_below_min_supported"
+          ]
+        }
+      },
+      {
+        "name": "a config without sdkVersions is ok with null limits",
+        "config": {},
+        "reloads": 1,
+        "expect": {
+          "status": {
+            "status": "ok",
+            "minSupported": null,
+            "recommended": null
+          },
+          "logs": 0,
+          "codes": []
+        }
+      },
+      {
+        "name": "an entry for another SDK name does not apply",
+        "config": {
+          "sdkVersions": {
+            "bivrotha-other": {
+              "minSupported": "999.0.0"
+            }
+          }
+        },
+        "reloads": 1,
+        "expect": {
+          "status": {
+            "status": "ok",
+            "minSupported": null,
+            "recommended": null
+          },
+          "logs": 0,
+          "codes": []
+        }
+      },
+      {
+        "name": "only recommended set: below it logs the info line only",
+        "config": {
+          "sdkVersions": {
+            "$self": {
+              "recommended": "999.0.0"
+            }
+          }
+        },
+        "reloads": 1,
+        "expect": {
+          "status": {
+            "status": "update_recommended",
+            "minSupported": null,
+            "recommended": "999.0.0"
+          },
+          "logs": 1,
+          "codes": [
+            "sdk_update_recommended"
+          ]
+        }
+      }
+    ]
+  },
+  "featureGlob": {
+    "note": "Feature-key globs (DX-5). One rule everywhere: `*` matches any run of characters, including `/`, `.` and `:`, and nothing else is special (`?` and `[` are ordinary characters). The edge (network/internal/edge globMatch) and every SDK-side matcher run these vectors: `matches` is whether `pattern` matches `key`. Feature keys are `events`, `sessions`, `intent`, `lifecycle` and `affinity:<taxonomy node>`.",
+    "cases": [
+      {
+        "name": "affinity star matches a node",
+        "pattern": "affinity:*",
+        "key": "affinity:commerce.fashion",
+        "matches": true
+      },
+      {
+        "name": "affinity star matches a node with a slash",
+        "pattern": "affinity:*",
+        "key": "affinity:a/b",
+        "matches": true
+      },
+      {
+        "name": "affinity star matches the empty rest",
+        "pattern": "affinity:*",
+        "key": "affinity:",
+        "matches": true
+      },
+      {
+        "name": "prefix star matches",
+        "pattern": "aff*",
+        "key": "affinity:commerce.fashion",
+        "matches": true
+      },
+      {
+        "name": "dot is not the separator",
+        "pattern": "affinity.*",
+        "key": "affinity:commerce.fashion",
+        "matches": false
+      },
+      {
+        "name": "the old interest prefix matches nothing",
+        "pattern": "interest.*",
+        "key": "affinity:commerce.fashion",
+        "matches": false
+      },
+      {
+        "name": "exact key",
+        "pattern": "intent",
+        "key": "intent",
+        "matches": true
+      },
+      {
+        "name": "exact key is not a prefix",
+        "pattern": "intent",
+        "key": "intents",
+        "matches": false
+      },
+      {
+        "name": "star alone matches every key",
+        "pattern": "*",
+        "key": "lifecycle",
+        "matches": true
+      },
+      {
+        "name": "star in the middle",
+        "pattern": "*:commerce.*",
+        "key": "affinity:commerce.fashion",
+        "matches": true
+      },
+      {
+        "name": "two stars keep their order",
+        "pattern": "a*b*c",
+        "key": "acb",
+        "matches": false
+      },
+      {
+        "name": "question mark is an ordinary character",
+        "pattern": "a?c",
+        "key": "abc",
+        "matches": false
+      },
+      {
+        "name": "bracket is an ordinary character",
+        "pattern": "[ab]",
+        "key": "a",
+        "matches": false
+      }
+    ]
+  },
+  "credentialPrefix": {
+    "note": "Credential kind by prefix (DX-11): bvp_ public property key, bvk_ secret property key, bvpat_ management token. `client` is where the credential is given: `browser` = a client SDK's propertyKey (js, react, next, vue, svelte, widgets, gtm, react-native, swift, kotlin, flutter, unity), `server` = a server SDK's apiKey, `management` = an Admin/CLI/MCP/Terraform token. `throws` is the error code the SDK raises at construction; `warnings` is the number of warnings logged once at construction (default 0), and `warning` the text each contains. No message ever holds the key. Only the four management clients that take a bearer token exist: node Admin, the CLI, the MCP server and Terraform (the other SDKs have no management client; the Go SDK's admin client uses OAuth client credentials). Swift's initializer does not throw, so it reports `secret_key_in_client` from its first call instead. An OAuth access token (no bvpat_ prefix) is accepted by a management client without a warning.",
+    "cases": [
+      {
+        "name": "client refuses a secret key",
+        "client": "browser",
+        "key": "bvk_x",
+        "throws": "secret_key_in_client"
+      },
+      {
+        "name": "client refuses a management token",
+        "client": "browser",
+        "key": "bvpat_x",
+        "throws": "secret_key_in_client"
+      },
+      {
+        "name": "client warns once about a foreign prefix and still initialises",
+        "client": "browser",
+        "key": "pk_live_x",
+        "warnings": 1,
+        "warning": "propertyKey should start with bvp_"
+      },
+      {
+        "name": "client accepts a public key",
+        "client": "browser",
+        "key": "bvp_x",
+        "warnings": 0
+      },
+      {
+        "name": "server warns once when given a public key",
+        "client": "server",
+        "key": "bvp_x",
+        "warnings": 1,
+        "warning": "expected a bvk_ secret key"
+      },
+      {
+        "name": "server accepts a secret key",
+        "client": "server",
+        "key": "bvk_x",
+        "warnings": 0
+      },
+      {
+        "name": "management refuses a secret key",
+        "client": "management",
+        "key": "bvk_x",
+        "throws": "not_a_management_token"
+      },
+      {
+        "name": "management refuses a public key",
+        "client": "management",
+        "key": "bvp_x",
+        "throws": "not_a_management_token"
+      },
+      {
+        "name": "management accepts a management token",
+        "client": "management",
+        "key": "bvpat_x",
+        "warnings": 0
+      },
+      {
+        "name": "management accepts an OAuth access token without a warning",
+        "client": "management",
+        "key": "eyJhbGciOi.x.y",
+        "warnings": 0
+      }
+    ]
+  },
+  "cookies": {
+    "note": "Cookie names (DX-4). The browser SDK writes `bvr_aid` (anonymous id, with storage \"cookie\") and `bvr_consent` (init option consentCookie: granted purposes as short names, comma separated, e.g. `analytics,personalization`; removed when none is granted; `bvr_<name>_aid` / `bvr_<name>_consent` for a named instance). Server SDK request helpers (node middleware, py, go, ruby, php) read these two names by default, and the old names `bv_aid` / `bv_consent` only as a fallback when the option is not set and the new name is absent. Each case: the request `cookie` header and the `consent` (purposes in order) and `anonymousId` the helper derives with default options.",
+    "names": {
+      "anonymousId": "bvr_aid",
+      "consent": "bvr_consent",
+      "legacyAnonymousId": "bv_aid",
+      "legacyConsent": "bv_consent"
+    },
+    "cases": [
+      {
+        "name": "new names",
+        "cookie": "bvr_consent=analytics; bvr_aid=a1",
+        "consent": [
+          "analytics"
+        ],
+        "anonymousId": "a1"
+      },
+      {
+        "name": "several purposes, comma readable",
+        "cookie": "bvr_aid=a1; bvr_consent=analytics,personalization",
+        "consent": [
+          "analytics",
+          "personalization"
+        ],
+        "anonymousId": "a1"
+      },
+      {
+        "name": "several purposes, comma encoded",
+        "cookie": "bvr_aid=a1; bvr_consent=analytics%2Cpersonalization",
+        "consent": [
+          "analytics",
+          "personalization"
+        ],
+        "anonymousId": "a1"
+      },
+      {
+        "name": "old names still work",
+        "cookie": "bv_consent=analytics; bv_aid=old",
+        "consent": [
+          "analytics"
+        ],
+        "anonymousId": "old"
+      },
+      {
+        "name": "new names win over old",
+        "cookie": "bv_consent=advertising; bv_aid=old; bvr_consent=analytics; bvr_aid=new",
+        "consent": [
+          "analytics"
+        ],
+        "anonymousId": "new"
+      },
+      {
+        "name": "no cookie, no consent",
+        "cookie": "",
+        "consent": [],
+        "anonymousId": null
+      },
+      {
+        "name": "unknown purposes are dropped",
+        "cookie": "bvr_consent=analytics,bogus",
+        "consent": [
+          "analytics"
+        ],
+        "anonymousId": null
+      }
+    ]
+  },
+  "errorModel": {
+    "note": "DX-81. One error model on both hosts: the body is {error, message, fields, requestId, docs, retryable} plus retryAfter when there is a wait. An SDK turns a non-2xx answer into its error type; each case is an answer (`status`, `headers`, `body`, a JSON value or raw text) and what the error must say. `retryable` is the body's own answer when it sent one (it beats the status), else true for 408, 429 and 5xx. `retryAfter` is the body's, else the Retry-After header's, else null. A key missing from `expect` is not checked. SDKs whose retry loop reads the error use `retryable` to decide, and wait at least `retryAfter` seconds.",
+    "cases": [
+      {
+        "name": "a rate limit is retryable and says how long to wait",
+        "status": 429,
+        "headers": {
+          "retry-after": "12"
+        },
+        "body": {
+          "error": "rate_limited",
+          "message": "too many requests for this key",
+          "fields": [],
+          "requestId": "req-12345678",
+          "docs": "https://bivrotha.com/docs/edge-api#errors-rate_limited",
+          "retryable": true,
+          "retryAfter": 12
+        },
+        "expect": {
+          "code": "rate_limited",
+          "retryable": true,
+          "retryAfter": 12
+        }
+      },
+      {
+        "name": "the body's retryAfter serves when the header is missing",
+        "status": 429,
+        "headers": {},
+        "body": {
+          "error": "rate_limited",
+          "message": "slow down",
+          "retryable": true,
+          "retryAfter": 5
+        },
+        "expect": {
+          "code": "rate_limited",
+          "retryable": true,
+          "retryAfter": 5
+        }
+      },
+      {
+        "name": "the Retry-After header serves when the body has none",
+        "status": 503,
+        "headers": {
+          "retry-after": "2"
+        },
+        "body": {
+          "error": "engine_unavailable",
+          "message": "the profile engine did not answer in time"
+        },
+        "expect": {
+          "code": "engine_unavailable",
+          "retryable": true,
+          "retryAfter": 2
+        }
+      },
+      {
+        "name": "a quota is a 429 that is not retryable",
+        "status": 429,
+        "headers": {},
+        "body": {
+          "error": "quota_exceeded",
+          "message": "the plan's monthly quota is used up",
+          "fields": [],
+          "retryable": false
+        },
+        "expect": {
+          "code": "quota_exceeded",
+          "retryable": false,
+          "retryAfter": null
+        }
+      },
+      {
+        "name": "the body beats the status: a 503 that says it is not retryable is not",
+        "status": 503,
+        "headers": {},
+        "body": {
+          "error": "profile_unavailable",
+          "message": "lookups are not enabled here",
+          "retryable": false
+        },
+        "expect": {
+          "code": "profile_unavailable",
+          "retryable": false
+        }
+      },
+      {
+        "name": "a rejected request is not retryable",
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "invalid_envelope",
+          "message": "1 field(s) failed validation; see fields",
+          "fields": [
+            {
+              "path": "purposes",
+              "rule": "min_items_1"
+            }
+          ],
+          "requestId": "req-12345678",
+          "docs": "https://bivrotha.com/docs/edge-api#errors-invalid_envelope",
+          "retryable": false
+        },
+        "expect": {
+          "code": "invalid_envelope",
+          "retryable": false,
+          "retryAfter": null
+        }
+      },
+      {
+        "name": "an older server's body without retryable: the status decides (502 yes)",
+        "status": 502,
+        "headers": {},
+        "body": {
+          "error": "upstream_error",
+          "message": "a backing service failed"
+        },
+        "expect": {
+          "code": "upstream_error",
+          "retryable": true,
+          "retryAfter": null
+        }
+      },
+      {
+        "name": "an older server's body without retryable: the status decides (404 no)",
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "not_found",
+          "message": "no such route"
+        },
+        "expect": {
+          "code": "not_found",
+          "retryable": false,
+          "retryAfter": null
+        }
+      },
+      {
+        "name": "a page that is not JSON: the status decides",
+        "status": 503,
+        "headers": {},
+        "body": "<html>service unavailable</html>",
+        "expect": {
+          "retryable": true,
+          "retryAfter": null
+        }
+      },
+      {
+        "name": "a zero or negative retryAfter is no wait",
+        "status": 429,
+        "headers": {},
+        "body": {
+          "error": "rate_limited",
+          "message": "x",
+          "retryable": true,
+          "retryAfter": 0
+        },
+        "expect": {
+          "retryable": true,
+          "retryAfter": null
+        }
+      }
+    ]
+  },
   "$schema": "./conformance.schema.json",
   "version": "1.0.0",
   "receipts": {
@@ -4081,11 +5766,194 @@
           },
           "requestId": "r2"
         }
+      },
+      {
+        "name": "whoami reads the key's own view from the edge",
+        "call": {
+          "op": "whoami"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/whoami",
+              "query": {}
+            },
+            "status": 200,
+            "response": {
+              "keyType": "secret",
+              "keyId": "k1",
+              "scopes": [
+                "ingest"
+              ],
+              "orgId": "o1",
+              "propertyId": "p1",
+              "environment": "prod",
+              "testMode": false,
+              "region": "us",
+              "dataRegion": "",
+              "plan": "growth",
+              "quota": {
+                "accepted_events": {
+                  "blocked": true,
+                  "since": "2026-12-18T08:00:00Z"
+                },
+                "activation_calls": {
+                  "blocked": false,
+                  "since": null
+                },
+                "dev_activation_calls": {
+                  "blocked": false,
+                  "since": null
+                }
+              },
+              "rateLimits": {
+                "eventsPerSecond": 200,
+                "lookalikePerSecond": 50
+              },
+              "serverTime": "2026-12-19T10:00:00Z",
+              "requestId": "r1"
+            }
+          }
+        ],
+        "result": {
+          "keyType": "secret",
+          "keyId": "k1",
+          "scopes": [
+            "ingest"
+          ],
+          "orgId": "o1",
+          "propertyId": "p1",
+          "environment": "prod",
+          "testMode": false,
+          "region": "us",
+          "dataRegion": "",
+          "plan": "growth",
+          "quota": {
+            "accepted_events": {
+              "blocked": true,
+              "since": "2026-12-18T08:00:00Z"
+            },
+            "activation_calls": {
+              "blocked": false,
+              "since": null
+            },
+            "dev_activation_calls": {
+              "blocked": false,
+              "since": null
+            }
+          },
+          "rateLimits": {
+            "eventsPerSecond": 200,
+            "lookalikePerSecond": 50
+          },
+          "serverTime": "2026-12-19T10:00:00Z",
+          "requestId": "r1"
+        }
+      }
+    ]
+  },
+  "schemaVersionPin": {
+    "note": "schemaVersion (EV-56; INT-W9 must update swift, kotlin, flutter and unity: the base mobile vectors in 0000-base.json now expect no schemaVersion on the sent envelope, invariants.schemaVersion is null, and their tests assert it): the major version of the event's registered schema an app pins. Every SDK that builds envelopes follows these cases (js, node and react-native run them as unit tests today; the other SDKs read this section when they add the option). Each case builds one event named `event` with the client option `schemaVersions` (event -> major), the per-call option `schemaVersion`, and expects the sent envelope to carry `schemaVersion` = `expect`, or to leave the field off when `expect` is null. The call option wins over the map; 0, a negative number and a non-integer mean the latest and leave the field off.",
+    "cases": [
+      {
+        "name": "default: the field is left off",
+        "event": "purchase",
+        "expect": null
+      },
+      {
+        "name": "per-event map pins",
+        "event": "purchase",
+        "schemaVersions": {
+          "purchase": 2
+        },
+        "expect": 2
+      },
+      {
+        "name": "another event's pin does not apply",
+        "event": "purchase",
+        "schemaVersions": {
+          "signup": 2
+        },
+        "expect": null
+      },
+      {
+        "name": "call option beats the map",
+        "event": "purchase",
+        "schemaVersions": {
+          "purchase": 2
+        },
+        "schemaVersion": 3,
+        "expect": 3
+      },
+      {
+        "name": "0 is the latest",
+        "event": "purchase",
+        "schemaVersion": 0,
+        "expect": null
+      },
+      {
+        "name": "a fraction is the latest",
+        "event": "purchase",
+        "schemaVersion": 1.5,
+        "expect": null
       }
     ]
   },
   "ingest": {
     "cases": [
+      {
+        "name": "policy-version-on-the-202",
+        "consent": [
+          "analytics"
+        ],
+        "call": {
+          "op": "track",
+          "event": "purchase",
+          "props": {
+            "a": 1
+          },
+          "subject": {
+            "accountId": "u_1"
+          },
+          "purpose": "analytics"
+        },
+        "request": {
+          "path": "/v1/events",
+          "query": "",
+          "subject": {
+            "accountId": "u_1"
+          }
+        },
+        "response": {
+          "accepted": 1,
+          "quarantined": 0,
+          "duplicate": 0,
+          "test": 0,
+          "rejected": 0,
+          "valid": 1,
+          "anonymous": 0,
+          "sampled": 0,
+          "overBudget": 0,
+          "dryRun": false,
+          "policyVersion": 7,
+          "warnings": [],
+          "events": [
+            {
+              "index": 0,
+              "status": "accepted",
+              "purposes": [
+                "analytics"
+              ]
+            }
+          ],
+          "requestId": "req_1"
+        },
+        "result": {
+          "accepted": 1,
+          "policyVersion": 7
+        }
+      },
       {
         "name": "actor: kind, id and onBehalfOf are sent unchanged",
         "consent": [
@@ -4422,6 +6290,178 @@
       }
     ],
     "note": "Subjects, purposes and receipts of the write routes (F-P16), server SDKs. @bivrotha/node runs it now; the other server SDKs run it once they have account-only subjects, purpose inherit, atomic and the nine counters. Each case builds a client with `consent` (null = none) and runs `call`: track {event, props, subject, purpose}, batch {events, atomic?} or import {events, atomic?} (each import event gets occurredAt = now). Exactly one request is sent, answered 202 with `response` (default {}). `request.path` is the path, `request.query` the raw query string (\"\" = none). `request.subject` is the subject of the event sent (the first event of a batch), compared exactly. `request.absent` lists keys the event must not have. `result` is what the call returns (subset)."
+  },
+  "dryRun": {
+    "note": "Dry run (EV-24), server SDKs that implement events.dryRun (node today; the other server runners read only `server`, `lookalike`, `recommend` and `management`, so this section does not reach them until they add the call). Each case: `call` (event, props, subject) -> the `exchanges` in order: each `request` (method, path, query as a flat object compared without order, body's eventName and subject) is answered with `status` and `response`. Then `result` equals the first receipt of the answer, with its `consent` and `identity` blocks as the edge sent them.",
+    "cases": [
+      {
+        "name": "events.dryRun asks with ?dryRun=1 and returns the consent and identity blocks",
+        "call": {
+          "op": "events.dryRun",
+          "event": "identify",
+          "props": {
+            "plan": "pro"
+          },
+          "subject": {
+            "anonymousId": "anon-new",
+            "accountId": "acct-known"
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/v1/events",
+              "query": {
+                "dryRun": "1"
+              }
+            },
+            "status": 202,
+            "response": {
+              "dryRun": true,
+              "events": [
+                {
+                  "index": 0,
+                  "status": "valid",
+                  "engine": {
+                    "outcome": "accept"
+                  },
+                  "engineConsent": {
+                    "decision": "allow",
+                    "reason": "allowed",
+                    "purposesKept": [
+                      "analytics"
+                    ],
+                    "purposesDropped": [],
+                    "receiptId": null
+                  },
+                  "identity": {
+                    "profileId": "p-known",
+                    "wouldCreate": false,
+                    "wouldLink": [
+                      {
+                        "kind": "anonymous_id",
+                        "value": "anon-new"
+                      }
+                    ],
+                    "wouldMerge": [
+                      {
+                        "from": "p-guest",
+                        "into": "p-known",
+                        "eventsMoved": 3,
+                        "fromWasGuest": true,
+                        "method": "account_id"
+                      }
+                    ],
+                    "conflict": null,
+                    "frozen": false,
+                    "rulesVersion": 0
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "result": {
+          "index": 0,
+          "status": "valid",
+          "engine": {
+            "outcome": "accept"
+          },
+          "engineConsent": {
+            "decision": "allow",
+            "reason": "allowed",
+            "purposesKept": [
+              "analytics"
+            ],
+            "purposesDropped": [],
+            "receiptId": null
+          },
+          "identity": {
+            "profileId": "p-known",
+            "wouldCreate": false,
+            "wouldLink": [
+              {
+                "kind": "anonymous_id",
+                "value": "anon-new"
+              }
+            ],
+            "wouldMerge": [
+              {
+                "from": "p-guest",
+                "into": "p-known",
+                "eventsMoved": 3,
+                "fromWasGuest": true,
+                "method": "account_id"
+              }
+            ],
+            "conflict": null,
+            "frozen": false,
+            "rulesVersion": 0
+          }
+        }
+      },
+      {
+        "name": "events.dryRun returns a consent drop with its reason",
+        "call": {
+          "op": "events.dryRun",
+          "event": "page_view",
+          "props": {},
+          "subject": {
+            "anonymousId": "stranger"
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/v1/events",
+              "query": {
+                "dryRun": "1"
+              }
+            },
+            "status": 202,
+            "response": {
+              "dryRun": true,
+              "events": [
+                {
+                  "index": 0,
+                  "status": "valid",
+                  "engine": {
+                    "outcome": "drop"
+                  },
+                  "engineConsent": {
+                    "decision": "drop",
+                    "reason": "no_consent_signal",
+                    "purposesKept": [],
+                    "purposesDropped": []
+                  },
+                  "identity": {
+                    "skipped": "consent_drop"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "result": {
+          "index": 0,
+          "status": "valid",
+          "engine": {
+            "outcome": "drop"
+          },
+          "engineConsent": {
+            "decision": "drop",
+            "reason": "no_consent_signal",
+            "purposesKept": [],
+            "purposesDropped": []
+          },
+          "identity": {
+            "skipped": "consent_drop"
+          }
+        }
+      }
+    ]
   },
   "identifierKinds": {
     "note": "Identifiers of an org-defined kind (F-P14, MK-56), server SDKs. The identifiers of the subject reach the edge as given: {kind, value, verified?, namespace?}. Each case builds a client with `consent`, runs `track` and sends exactly one request; `request.subject` is the subject of the event sent, compared exactly.",
@@ -6570,6 +8610,1326 @@
           "startedAt": "2026-12-19T10:00:05.000Z",
           "finishedAt": "2026-12-19T10:02:00.000Z"
         }
+      }
+    ]
+  },
+  "warehouseChecks": {
+    "note": "Warehouse connection tests and model previews (IN-51; POST /api/v1/warehouse/connections/{id}/test, POST /api/v1/warehouse/connections/test, POST /api/v1/warehouse/models/preview, GET /api/v1/warehouse/checks/{id}): server SDKs (node Admin; the other server SDKs through INT-W4), the CLI and MCP. Same case format as `management`: `call` -> the `exchanges` in order, then `result` equals the returned value or `error` {status, code} the typed error raised. Ops: warehouse.testConnection {id, uses?, intervalMs?}, warehouse.testNewConnection {body, intervalMs?}, warehouse.previewModel {body, intervalMs?}. A 202 answer carries {checkId, status}; the SDK then reads GET /api/v1/warehouse/checks/{checkId} every intervalMs (default 2000, up to 30 times) until status is ok (the result is that check's result) or failed (error code check_failed, status 502).",
+    "cases": [
+      {
+        "name": "warehouse testConnection answers the steps",
+        "call": {
+          "op": "warehouse.testConnection",
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/connections/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f/test",
+              "body": {}
+            },
+            "status": 200,
+            "response": {
+              "ok": true,
+              "checks": [
+                {
+                  "name": "resolve",
+                  "ok": true,
+                  "message": "the host resolves to a public address"
+                },
+                {
+                  "name": "auth",
+                  "ok": true,
+                  "message": "the credentials were accepted"
+                },
+                {
+                  "name": "tls",
+                  "ok": true,
+                  "message": "the connection is encrypted"
+                },
+                {
+                  "name": "pull_select",
+                  "ok": true,
+                  "message": "SELECT 1 ran"
+                }
+              ],
+              "latencyMs": 182
+            }
+          }
+        ],
+        "result": {
+          "ok": true,
+          "checks": [
+            {
+              "name": "resolve",
+              "ok": true,
+              "message": "the host resolves to a public address"
+            },
+            {
+              "name": "auth",
+              "ok": true,
+              "message": "the credentials were accepted"
+            },
+            {
+              "name": "tls",
+              "ok": true,
+              "message": "the connection is encrypted"
+            },
+            {
+              "name": "pull_select",
+              "ok": true,
+              "message": "SELECT 1 ran"
+            }
+          ],
+          "latencyMs": 182
+        }
+      },
+      {
+        "name": "warehouse testConnection reports the failing step",
+        "call": {
+          "op": "warehouse.testConnection",
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "uses": [
+            "pull"
+          ]
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/connections/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f/test",
+              "body": {
+                "uses": [
+                  "pull"
+                ]
+              }
+            },
+            "status": 200,
+            "response": {
+              "ok": false,
+              "checks": [
+                {
+                  "name": "resolve",
+                  "ok": true,
+                  "message": "the host resolves to a public address"
+                },
+                {
+                  "name": "auth",
+                  "ok": false,
+                  "message": "password authentication failed"
+                }
+              ],
+              "latencyMs": 95
+            }
+          }
+        ],
+        "result": {
+          "ok": false,
+          "checks": [
+            {
+              "name": "resolve",
+              "ok": true,
+              "message": "the host resolves to a public address"
+            },
+            {
+              "name": "auth",
+              "ok": false,
+              "message": "password authentication failed"
+            }
+          ],
+          "latencyMs": 95
+        }
+      },
+      {
+        "name": "warehouse testNewConnection sends the unsaved connection",
+        "call": {
+          "op": "warehouse.testNewConnection",
+          "body": {
+            "driver": "s3",
+            "config": {
+              "bucket": "b"
+            },
+            "secrets": {
+              "access_key": "k",
+              "secret_key": "s"
+            },
+            "uses": [
+              "export"
+            ]
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/connections/test",
+              "body": {
+                "driver": "s3",
+                "config": {
+                  "bucket": "b"
+                },
+                "secrets": {
+                  "access_key": "k",
+                  "secret_key": "s"
+                },
+                "uses": [
+                  "export"
+                ]
+              }
+            },
+            "status": 200,
+            "response": {
+              "ok": false,
+              "checks": [
+                {
+                  "name": "export_write",
+                  "ok": false,
+                  "message": "permission denied: the credentials need s3:PutObject",
+                  "missingGrant": "s3:PutObject"
+                }
+              ],
+              "latencyMs": 240
+            }
+          }
+        ],
+        "result": {
+          "ok": false,
+          "checks": [
+            {
+              "name": "export_write",
+              "ok": false,
+              "message": "permission denied: the credentials need s3:PutObject",
+              "missingGrant": "s3:PutObject"
+            }
+          ],
+          "latencyMs": 240
+        }
+      },
+      {
+        "name": "warehouse testConnection polls a check that answered 202",
+        "call": {
+          "op": "warehouse.testConnection",
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "intervalMs": 1
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/connections/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f/test",
+              "body": {}
+            },
+            "status": 202,
+            "response": {
+              "checkId": "018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f",
+              "status": "running"
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/warehouse/checks/018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 200,
+            "response": {
+              "checkId": "018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f",
+              "kind": "connection_test",
+              "status": "running"
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/warehouse/checks/018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 200,
+            "response": {
+              "checkId": "018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f",
+              "kind": "connection_test",
+              "status": "ok",
+              "result": {
+                "ok": true,
+                "checks": [
+                  {
+                    "name": "resolve",
+                    "ok": true,
+                    "message": "the host resolves to a public address"
+                  },
+                  {
+                    "name": "auth",
+                    "ok": true,
+                    "message": "the credentials were accepted"
+                  },
+                  {
+                    "name": "tls",
+                    "ok": true,
+                    "message": "the connection is encrypted"
+                  },
+                  {
+                    "name": "pull_select",
+                    "ok": true,
+                    "message": "SELECT 1 ran"
+                  }
+                ],
+                "latencyMs": 182
+              }
+            }
+          }
+        ],
+        "result": {
+          "ok": true,
+          "checks": [
+            {
+              "name": "resolve",
+              "ok": true,
+              "message": "the host resolves to a public address"
+            },
+            {
+              "name": "auth",
+              "ok": true,
+              "message": "the credentials were accepted"
+            },
+            {
+              "name": "tls",
+              "ok": true,
+              "message": "the connection is encrypted"
+            },
+            {
+              "name": "pull_select",
+              "ok": true,
+              "message": "SELECT 1 ran"
+            }
+          ],
+          "latencyMs": 182
+        }
+      },
+      {
+        "name": "warehouse previewModel of a saved model",
+        "call": {
+          "op": "warehouse.previewModel",
+          "body": {
+            "modelId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+            "limit": 5
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/models/preview",
+              "body": {
+                "modelId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+                "limit": 5
+              }
+            },
+            "status": 200,
+            "response": {
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "number"
+                },
+                {
+                  "name": "email",
+                  "type": "string"
+                }
+              ],
+              "rows": [
+                {
+                  "pk": "1",
+                  "mapped": {
+                    "eventName": "crm.account.added",
+                    "schemaVersion": 1,
+                    "occurredAt": "2026-12-19T10:00:00Z",
+                    "subject": {
+                      "id": "a@example.com"
+                    },
+                    "purposes": [
+                      "analytics"
+                    ],
+                    "attributes": {
+                      "id": 1,
+                      "email": "a@example.com",
+                      "_change": "added"
+                    },
+                    "provenance": {
+                      "sdk": "warehouse",
+                      "upstreamSource": "warehouse:018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+                    }
+                  }
+                }
+              ],
+              "rejected": [
+                {
+                  "pk": "row 2",
+                  "reason": "a primary key column is null or empty; the sync skips this row"
+                }
+              ],
+              "estimatedRows": 1234
+            }
+          }
+        ],
+        "result": {
+          "columns": [
+            {
+              "name": "id",
+              "type": "number"
+            },
+            {
+              "name": "email",
+              "type": "string"
+            }
+          ],
+          "rows": [
+            {
+              "pk": "1",
+              "mapped": {
+                "eventName": "crm.account.added",
+                "schemaVersion": 1,
+                "occurredAt": "2026-12-19T10:00:00Z",
+                "subject": {
+                  "id": "a@example.com"
+                },
+                "purposes": [
+                  "analytics"
+                ],
+                "attributes": {
+                  "id": 1,
+                  "email": "a@example.com",
+                  "_change": "added"
+                },
+                "provenance": {
+                  "sdk": "warehouse",
+                  "upstreamSource": "warehouse:018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+                }
+              }
+            }
+          ],
+          "rejected": [
+            {
+              "pk": "row 2",
+              "reason": "a primary key column is null or empty; the sync skips this row"
+            }
+          ],
+          "estimatedRows": 1234
+        }
+      },
+      {
+        "name": "warehouse previewModel names a column the query does not return",
+        "call": {
+          "op": "warehouse.previewModel",
+          "body": {
+            "modelId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+          }
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/models/preview",
+              "body": {
+                "modelId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+              }
+            },
+            "status": 422,
+            "response": {
+              "error": "unknown_column",
+              "message": "mail is not a column of the query result (columns: id, email)",
+              "fields": [
+                {
+                  "path": "body.mapping.subjectColumn",
+                  "rule": "column_not_found",
+                  "message": "mail is not a column of the query result (columns: id, email)"
+                }
+              ]
+            }
+          }
+        ],
+        "error": {
+          "status": 422,
+          "code": "unknown_column"
+        }
+      },
+      {
+        "name": "warehouse previewModel raises when the worker could not answer",
+        "call": {
+          "op": "warehouse.previewModel",
+          "body": {
+            "modelId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+          },
+          "intervalMs": 1
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/warehouse/models/preview",
+              "body": {
+                "modelId": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+              }
+            },
+            "status": 202,
+            "response": {
+              "checkId": "018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f",
+              "status": "pending"
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/warehouse/checks/018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 200,
+            "response": {
+              "checkId": "018f3c1e-aaaa-7c4d-9e1f-2a3b4c5d6e7f",
+              "kind": "model_preview",
+              "status": "failed",
+              "error": "no warehouse worker picked the check up"
+            }
+          }
+        ],
+        "error": {
+          "status": 502,
+          "code": "check_failed"
+        }
+      }
+    ]
+  },
+  "account-export": {
+    "note": "Account export (GET /api/v1/account/export/schema, POST|GET /api/v1/account/exports, GET|DELETE /api/v1/account/exports/{id}): server SDKs, the CLI and MCP. Same case format as `jobs`: `call` -> the `exchanges` in order, then `result` equals the returned value or `error` {status, code} describes the typed error raised. Ops: accountExport.schema {scope?, tables?}, accountExport.create {scope?, tables?, since?, connectionId?, prefix?, schedule?}, accountExport.list {limit?}, accountExport.get {id}, accountExport.cancel {id}, accountExport.wait {id, timeoutMs?, intervalMs?}. accountExport.wait calls GET /api/v1/account/exports/{id} again every intervalMs (default 5000) until status is done, failed, cancelled or expired and returns that export whatever its status; when timeoutMs (default 3600000) passes first it raises an error with status 0 and code job_wait_timeout and the export keeps running.",
+    "cases": [
+      {
+        "name": "export schema with scope and tables",
+        "call": {
+          "op": "accountExport.schema",
+          "scope": "config",
+          "tables": [
+            "properties",
+            "segments"
+          ]
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/account/export/schema",
+              "query": {
+                "scope": "config",
+                "tables": "properties,segments"
+              }
+            },
+            "status": 200,
+            "response": {
+              "format": "bivrotha.account-export.v1",
+              "tables": [
+                "properties",
+                "segments"
+              ],
+              "schemaVersion": 1276
+            }
+          }
+        ],
+        "result": {
+          "format": "bivrotha.account-export.v1",
+          "tables": [
+            "properties",
+            "segments"
+          ],
+          "schemaVersion": 1276
+        }
+      },
+      {
+        "name": "create an export to a bucket",
+        "call": {
+          "op": "accountExport.create",
+          "scope": "config",
+          "connectionId": "b1c2d3e4-0000-4000-8000-000000000001",
+          "prefix": "backups"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/api/v1/account/exports",
+              "body": {
+                "scope": "config",
+                "connectionId": "b1c2d3e4-0000-4000-8000-000000000001",
+                "prefix": "backups"
+              }
+            },
+            "status": 202,
+            "response": {
+              "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "status": "queued",
+              "scope": "config",
+              "tables": [
+                "properties",
+                "segments"
+              ],
+              "since": null,
+              "connectionId": "b1c2d3e4-0000-4000-8000-000000000001",
+              "prefix": "backups",
+              "schedule": null,
+              "scheduledFrom": null,
+              "parts": [],
+              "counts": {},
+              "progress": {},
+              "error": null,
+              "createdBy": "u1",
+              "createdAt": "2026-12-19T10:00:00.000Z",
+              "startedAt": null,
+              "finishedAt": null,
+              "expiresAt": null
+            }
+          }
+        ],
+        "result": {
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "status": "queued",
+          "scope": "config",
+          "tables": [
+            "properties",
+            "segments"
+          ],
+          "since": null,
+          "connectionId": "b1c2d3e4-0000-4000-8000-000000000001",
+          "prefix": "backups",
+          "schedule": null,
+          "scheduledFrom": null,
+          "parts": [],
+          "counts": {},
+          "progress": {},
+          "error": null,
+          "createdBy": "u1",
+          "createdAt": "2026-12-19T10:00:00.000Z",
+          "startedAt": null,
+          "finishedAt": null,
+          "expiresAt": null
+        }
+      },
+      {
+        "name": "list exports",
+        "call": {
+          "op": "accountExport.list",
+          "limit": 2
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/account/exports",
+              "query": {
+                "limit": "2"
+              }
+            },
+            "status": 200,
+            "response": {
+              "items": [
+                {
+                  "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+                  "status": "done",
+                  "scope": "config",
+                  "tables": [
+                    "properties",
+                    "segments"
+                  ],
+                  "since": null,
+                  "connectionId": null,
+                  "prefix": "",
+                  "schedule": null,
+                  "scheduledFrom": null,
+                  "parts": [
+                    {
+                      "name": "properties-0001.ndjson.gz",
+                      "table": "properties",
+                      "rows": 3,
+                      "bytes": 412,
+                      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "url": "https://files.example/properties-0001?X-Amz-Expires=3600"
+                    }
+                  ],
+                  "counts": {
+                    "properties": 3,
+                    "segments": 0
+                  },
+                  "progress": {},
+                  "error": null,
+                  "createdBy": "u1",
+                  "createdAt": "2026-12-19T10:00:00.000Z",
+                  "startedAt": "2026-12-19T10:00:05.000Z",
+                  "finishedAt": "2026-12-19T10:01:00.000Z",
+                  "expiresAt": "2026-12-26T10:01:00.000Z"
+                }
+              ]
+            }
+          }
+        ],
+        "result": {
+          "items": [
+            {
+              "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "status": "done",
+              "scope": "config",
+              "tables": [
+                "properties",
+                "segments"
+              ],
+              "since": null,
+              "connectionId": null,
+              "prefix": "",
+              "schedule": null,
+              "scheduledFrom": null,
+              "parts": [
+                {
+                  "name": "properties-0001.ndjson.gz",
+                  "table": "properties",
+                  "rows": 3,
+                  "bytes": 412,
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "url": "https://files.example/properties-0001?X-Amz-Expires=3600"
+                }
+              ],
+              "counts": {
+                "properties": 3,
+                "segments": 0
+              },
+              "progress": {},
+              "error": null,
+              "createdBy": "u1",
+              "createdAt": "2026-12-19T10:00:00.000Z",
+              "startedAt": "2026-12-19T10:00:05.000Z",
+              "finishedAt": "2026-12-19T10:01:00.000Z",
+              "expiresAt": "2026-12-26T10:01:00.000Z"
+            }
+          ]
+        }
+      },
+      {
+        "name": "get one export with its download links",
+        "call": {
+          "op": "accountExport.get",
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/api/v1/account/exports/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 200,
+            "response": {
+              "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "status": "done",
+              "scope": "config",
+              "tables": [
+                "properties",
+                "segments"
+              ],
+              "since": null,
+              "connectionId": null,
+              "prefix": "",
+              "schedule": null,
+              "scheduledFrom": null,
+              "parts": [
+                {
+                  "name": "properties-0001.ndjson.gz",
+                  "table": "properties",
+                  "rows": 3,
+                  "bytes": 412,
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "url": "https://files.example/properties-0001?X-Amz-Expires=3600"
+                }
+              ],
+              "counts": {
+                "properties": 3,
+                "segments": 0
+              },
+              "progress": {},
+              "error": null,
+              "createdBy": "u1",
+              "createdAt": "2026-12-19T10:00:00.000Z",
+              "startedAt": "2026-12-19T10:00:05.000Z",
+              "finishedAt": "2026-12-19T10:01:00.000Z",
+              "expiresAt": "2026-12-26T10:01:00.000Z"
+            }
+          }
+        ],
+        "result": {
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "status": "done",
+          "scope": "config",
+          "tables": [
+            "properties",
+            "segments"
+          ],
+          "since": null,
+          "connectionId": null,
+          "prefix": "",
+          "schedule": null,
+          "scheduledFrom": null,
+          "parts": [
+            {
+              "name": "properties-0001.ndjson.gz",
+              "table": "properties",
+              "rows": 3,
+              "bytes": 412,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "url": "https://files.example/properties-0001?X-Amz-Expires=3600"
+            }
+          ],
+          "counts": {
+            "properties": 3,
+            "segments": 0
+          },
+          "progress": {},
+          "error": null,
+          "createdBy": "u1",
+          "createdAt": "2026-12-19T10:00:00.000Z",
+          "startedAt": "2026-12-19T10:00:05.000Z",
+          "finishedAt": "2026-12-19T10:01:00.000Z",
+          "expiresAt": "2026-12-26T10:01:00.000Z"
+        }
+      },
+      {
+        "name": "cancel an export",
+        "call": {
+          "op": "accountExport.cancel",
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "DELETE",
+              "path": "/api/v1/account/exports/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 200,
+            "response": {
+              "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+              "status": "cancelled",
+              "scope": "config",
+              "tables": [
+                "properties",
+                "segments"
+              ],
+              "since": null,
+              "connectionId": null,
+              "prefix": "",
+              "schedule": null,
+              "scheduledFrom": null,
+              "parts": [],
+              "counts": {},
+              "progress": {},
+              "error": null,
+              "createdBy": "u1",
+              "createdAt": "2026-12-19T10:00:00.000Z",
+              "startedAt": null,
+              "finishedAt": null,
+              "expiresAt": null
+            }
+          }
+        ],
+        "result": {
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f",
+          "status": "cancelled",
+          "scope": "config",
+          "tables": [
+            "properties",
+            "segments"
+          ],
+          "since": null,
+          "connectionId": null,
+          "prefix": "",
+          "schedule": null,
+          "scheduledFrom": null,
+          "parts": [],
+          "counts": {},
+          "progress": {},
+          "error": null,
+          "createdBy": "u1",
+          "createdAt": "2026-12-19T10:00:00.000Z",
+          "startedAt": null,
+          "finishedAt": null,
+          "expiresAt": null
+        }
+      },
+      {
+        "name": "cancel an export that has ended is a conflict",
+        "call": {
+          "op": "accountExport.cancel",
+          "id": "018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "DELETE",
+              "path": "/api/v1/account/exports/018f3c1e-7b2a-7c4d-9e1f-2a3b4c5d6e7f"
+            },
+            "status": 409,
+            "response": {
+              "error": "conflict",
+              "message": "the export has already ended",
+              "requestId": "r1"
+            }
+          }
+        ],
+        "error": {
+          "status": 409,
+          "code": "conflict"
+        }
+      }
+    ]
+  },
+  "destinationLog": {
+    "note": "Destination delivery log (IN-27, IN-15), server SDKs that implement destinations.stats / destinations.delivery (node today). Each case: `call` -> the one `exchange` (request method, path, query as a flat object; status, response); `result` equals the returned value. Ops: destinations.stats {id, days?}, destinations.delivery {id, deliveryId}.",
+    "cases": [
+      {
+        "name": "destinations.stats sends days in the query",
+        "call": {
+          "op": "destinations.stats",
+          "id": "d1",
+          "days": 14
+        },
+        "exchange": {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/destinations/d1/stats",
+            "query": {
+              "days": "14"
+            }
+          },
+          "status": 200,
+          "response": {
+            "days": [
+              {
+                "date": "2026-12-19",
+                "sent": 3,
+                "failed": 1,
+                "retried": 1,
+                "skippedConsent": 2,
+                "filtered": 0,
+                "disabled": 0,
+                "reasons": {
+                  "no_receipt": 2
+                },
+                "failureReasons": {
+                  "http_4xx": 1
+                },
+                "p50Ms": 120,
+                "p95Ms": 480
+              }
+            ],
+            "totals": {
+              "sent": 3,
+              "failed": 1,
+              "retried": 1,
+              "skippedConsent": 2,
+              "filtered": 0,
+              "disabled": 0,
+              "reasons": {
+                "no_receipt": 2
+              },
+              "failureReasons": {
+                "http_4xx": 1
+              },
+              "p50Ms": 120,
+              "p95Ms": 480
+            },
+            "lag": {
+              "pending": 0,
+              "oldestDueSeconds": 0
+            }
+          }
+        },
+        "result": {
+          "days": [
+            {
+              "date": "2026-12-19",
+              "sent": 3,
+              "failed": 1,
+              "retried": 1,
+              "skippedConsent": 2,
+              "filtered": 0,
+              "disabled": 0,
+              "reasons": {
+                "no_receipt": 2
+              },
+              "failureReasons": {
+                "http_4xx": 1
+              },
+              "p50Ms": 120,
+              "p95Ms": 480
+            }
+          ],
+          "totals": {
+            "sent": 3,
+            "failed": 1,
+            "retried": 1,
+            "skippedConsent": 2,
+            "filtered": 0,
+            "disabled": 0,
+            "reasons": {
+              "no_receipt": 2
+            },
+            "failureReasons": {
+              "http_4xx": 1
+            },
+            "p50Ms": 120,
+            "p95Ms": 480
+          },
+          "lag": {
+            "pending": 0,
+            "oldestDueSeconds": 0
+          }
+        }
+      },
+      {
+        "name": "destinations.stats without days sends none",
+        "call": {
+          "op": "destinations.stats",
+          "id": "d1"
+        },
+        "exchange": {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/destinations/d1/stats",
+            "query": {}
+          },
+          "status": 200,
+          "response": {
+            "days": [
+              {
+                "date": "2026-12-19",
+                "sent": 3,
+                "failed": 1,
+                "retried": 1,
+                "skippedConsent": 2,
+                "filtered": 0,
+                "disabled": 0,
+                "reasons": {
+                  "no_receipt": 2
+                },
+                "failureReasons": {
+                  "http_4xx": 1
+                },
+                "p50Ms": 120,
+                "p95Ms": 480
+              }
+            ],
+            "totals": {
+              "sent": 3,
+              "failed": 1,
+              "retried": 1,
+              "skippedConsent": 2,
+              "filtered": 0,
+              "disabled": 0,
+              "reasons": {
+                "no_receipt": 2
+              },
+              "failureReasons": {
+                "http_4xx": 1
+              },
+              "p50Ms": 120,
+              "p95Ms": 480
+            },
+            "lag": {
+              "pending": 0,
+              "oldestDueSeconds": 0
+            }
+          }
+        },
+        "result": {
+          "days": [
+            {
+              "date": "2026-12-19",
+              "sent": 3,
+              "failed": 1,
+              "retried": 1,
+              "skippedConsent": 2,
+              "filtered": 0,
+              "disabled": 0,
+              "reasons": {
+                "no_receipt": 2
+              },
+              "failureReasons": {
+                "http_4xx": 1
+              },
+              "p50Ms": 120,
+              "p95Ms": 480
+            }
+          ],
+          "totals": {
+            "sent": 3,
+            "failed": 1,
+            "retried": 1,
+            "skippedConsent": 2,
+            "filtered": 0,
+            "disabled": 0,
+            "reasons": {
+              "no_receipt": 2
+            },
+            "failureReasons": {
+              "http_4xx": 1
+            },
+            "p50Ms": 120,
+            "p95Ms": 480
+          },
+          "lag": {
+            "pending": 0,
+            "oldestDueSeconds": 0
+          }
+        }
+      },
+      {
+        "name": "destinations.delivery reads one delivery",
+        "call": {
+          "op": "destinations.delivery",
+          "id": "d1",
+          "deliveryId": "48213"
+        },
+        "exchange": {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/destinations/d1/deliveries/48213",
+            "query": {}
+          },
+          "status": 200,
+          "response": {
+            "delivery": {
+              "deliveryId": "48213",
+              "destinationId": "d1",
+              "eventId": "e1",
+              "eventName": "signup",
+              "status": "DELIVERY_STATUS_FAILED",
+              "httpStatus": 400,
+              "reason": "http_4xx",
+              "error": "status 400 Bad Request: {\"error\":\"bad email\"}",
+              "batchId": "6f1f0c3e-3b0a-4c43-9a43-0d0a5a1b7c11",
+              "hasBodies": true,
+              "createdAt": "2026-12-19T12:00:00.000Z",
+              "test": false
+            },
+            "attempts": [],
+            "request": {
+              "method": "POST",
+              "url": "https://example.com/hook",
+              "headers": {},
+              "body": "{}",
+              "truncated": false
+            },
+            "response": {
+              "status": 400,
+              "body": "{\"error\":\"bad email\"}",
+              "truncated": false
+            },
+            "bodiesExpireAt": "2026-12-26T12:00:00.000Z",
+            "bodies": "captured"
+          }
+        },
+        "result": {
+          "delivery": {
+            "deliveryId": "48213",
+            "destinationId": "d1",
+            "eventId": "e1",
+            "eventName": "signup",
+            "status": "DELIVERY_STATUS_FAILED",
+            "httpStatus": 400,
+            "reason": "http_4xx",
+            "error": "status 400 Bad Request: {\"error\":\"bad email\"}",
+            "batchId": "6f1f0c3e-3b0a-4c43-9a43-0d0a5a1b7c11",
+            "hasBodies": true,
+            "createdAt": "2026-12-19T12:00:00.000Z",
+            "test": false
+          },
+          "attempts": [],
+          "request": {
+            "method": "POST",
+            "url": "https://example.com/hook",
+            "headers": {},
+            "body": "{}",
+            "truncated": false
+          },
+          "response": {
+            "status": 400,
+            "body": "{\"error\":\"bad email\"}",
+            "truncated": false
+          },
+          "bodiesExpireAt": "2026-12-26T12:00:00.000Z",
+          "bodies": "captured"
+        }
+      }
+    ]
+  },
+  "cmpCategoryMap": {
+    "note": "Banner category map (cmp-category-map), browser SDK. cmpGate(cmp, {map, nativeFirst?}) asks the CMP for the mapped banner categories instead of the purpose name. `cmp` is the answer of each name the CMP knows (has(name) -> boolean; a name not listed answers undefined). A purpose with several categories needs every one granted; any denied gives denied; any unanswered gives unknown. With `nativeFirst` a boolean answer for the purpose name itself wins. `expect` is the gate's status for `purpose`.",
+    "cases": [
+      {
+        "name": "a granted category grants the purpose mapped to it",
+        "sdks": [
+          "js"
+        ],
+        "cmp": {
+          "statistics": true
+        },
+        "map": {
+          "analytics": "statistics"
+        },
+        "purpose": "analytics",
+        "expect": "granted"
+      },
+      {
+        "name": "a denied category denies the purpose",
+        "sdks": [
+          "js"
+        ],
+        "cmp": {
+          "statistics": false
+        },
+        "map": {
+          "analytics": "statistics"
+        },
+        "purpose": "analytics",
+        "expect": "denied"
+      },
+      {
+        "name": "an unanswered category leaves the purpose unknown",
+        "sdks": [
+          "js"
+        ],
+        "cmp": {},
+        "map": {
+          "analytics": "statistics"
+        },
+        "purpose": "analytics",
+        "expect": "unknown"
+      },
+      {
+        "name": "every category of a list must be granted",
+        "sdks": [
+          "js"
+        ],
+        "cmp": {
+          "statistics": true,
+          "marketing": false
+        },
+        "map": {
+          "analytics": [
+            "statistics",
+            "marketing"
+          ]
+        },
+        "purpose": "analytics",
+        "expect": "denied"
+      },
+      {
+        "name": "nativeFirst keeps a CMP that already speaks purpose names working",
+        "sdks": [
+          "js"
+        ],
+        "cmp": {
+          "analytics": true,
+          "statistics": false
+        },
+        "map": {
+          "analytics": "statistics"
+        },
+        "nativeFirst": true,
+        "purpose": "analytics",
+        "expect": "granted"
+      }
+    ]
+  },
+  "preferenceWarnings": {
+    "note": "PF-28. A server SDK preference write returns the edge's non-fatal `warnings` (unknown_interest_node: an entry of not_interested or category that looks like a node but is neither a network node nor private/<kind>/<value>; nothing is rejected). `request` is the one call to the edge (method, path, body; the client adds no other field); `response` is what the edge answers; `result` is {ok, warnings}. `consent` is the purposes the client is given.",
+    "cases": [
+      {
+        "name": "a preference write returns the edge's unknown_interest_node warnings",
+        "call": {
+          "op": "preferences.put",
+          "subject": "account:42",
+          "values": {
+            "not_interested": [
+              "commerce.fashion",
+              "private/brand/nike",
+              "commerce/fashion"
+            ]
+          }
+        },
+        "request": {
+          "method": "PUT",
+          "path": "/v1/profiles/account%3A42/preferences",
+          "body": {
+            "values": {
+              "not_interested": [
+                "commerce.fashion",
+                "private/brand/nike",
+                "commerce/fashion"
+              ]
+            }
+          }
+        },
+        "response": {
+          "subject": "account:42",
+          "changed": 1,
+          "preferences": {},
+          "warnings": [
+            {
+              "code": "unknown_interest_node",
+              "key": "not_interested",
+              "value": "commerce/fashion",
+              "suggestion": "commerce.fashion"
+            }
+          ]
+        },
+        "result": {
+          "ok": true,
+          "warnings": [
+            {
+              "code": "unknown_interest_node",
+              "key": "not_interested",
+              "value": "commerce/fashion",
+              "suggestion": "commerce.fashion"
+            }
+          ]
+        },
+        "consent": [
+          "personalization"
+        ]
+      },
+      {
+        "name": "a preference write without warnings returns none",
+        "call": {
+          "op": "preferences.put",
+          "subject": "account:42",
+          "values": {
+            "size": [
+              "M"
+            ]
+          }
+        },
+        "request": {
+          "method": "PUT",
+          "path": "/v1/profiles/account%3A42/preferences",
+          "body": {
+            "values": {
+              "size": [
+                "M"
+              ]
+            }
+          }
+        },
+        "response": {
+          "subject": "account:42",
+          "changed": 1,
+          "preferences": {}
+        },
+        "result": {
+          "ok": true,
+          "warnings": []
+        },
+        "consent": [
+          "personalization"
+        ]
       }
     ]
   }

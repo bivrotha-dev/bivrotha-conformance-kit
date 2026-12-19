@@ -98,6 +98,36 @@ export function describeRequests(rs: Recorded[]): string {
     .join("\n");
 }
 
+/** Regular expressions the `provenance.sdk` and `provenance.sdkVersion` of every accepted event match. */
+export interface ProvenanceExpect {
+  sdk: string;
+  sdkVersion: string;
+}
+
+/** Events the SDK builds itself (`$` events, consent.revoke) are not held to the provenance rule. */
+const sdkBuilt = (e: Record<string, unknown>) =>
+  !String(e.eventName).startsWith("$") && e.eventName !== "consent.revoke";
+
+/** Problems with the provenance of the events in `requests`; at least one event must be there. */
+export function provenanceProblems(requests: Recorded[], want: ProvenanceExpect): string[] {
+  const events = requests.flatMap(eventsOf).filter(sdkBuilt);
+  if (!events.length)
+    return ["expected accepted events to check their provenance, the edge saw none"];
+  const out: string[] = [];
+  for (const e of events) {
+    const p = isObj(e.provenance) ? e.provenance : {};
+    if (!new RegExp(want.sdk).test(String(p.sdk ?? "")))
+      out.push(
+        `provenance.sdk of ${show(e.eventName)} is ${show(p.sdk ?? null)}, expected ${want.sdk}`,
+      );
+    if (!new RegExp(want.sdkVersion).test(String(p.sdkVersion ?? "")))
+      out.push(
+        `provenance.sdkVersion of ${show(e.eventName)} is ${show(p.sdkVersion ?? null)}, expected ${want.sdkVersion}`,
+      );
+  }
+  return out;
+}
+
 /** A case of the `server` section: calls on a client, answers the edge gives, what must reach it. */
 export interface ServerCase {
   name: string;
@@ -112,6 +142,7 @@ export interface ServerCase {
   sameIdempotencyKey?: boolean;
   errorStatus?: number;
   batchEvents?: string[];
+  provenance?: ProvenanceExpect;
 }
 
 export type ServerCall =
@@ -166,6 +197,7 @@ export function checkServerCase(c: ServerCase, o: ServerOutcome): string[] {
     if (!same(names, c.batchEvents))
       out.push(`expected the batch to hold ${show(c.batchEvents)}, it held ${show(names)}`);
   }
+  if (c.provenance) out.push(...provenanceProblems(seen.filter(accepted), c.provenance));
   if (out.length) out.push(`requests the edge saw:\n${describeRequests(o.requests)}`);
   return out;
 }
@@ -208,6 +240,8 @@ export interface StepExpect {
   errors?: string[];
   /** Value of the X-Bivrotha-App header on every request; null = absent. */
   header?: string | null;
+  /** Every accepted event's provenance.sdk and provenance.sdkVersion match these expressions. */
+  provenance?: ProvenanceExpect;
 }
 
 /** A case of the `browser`, `mobile` or `appId` section. */
@@ -315,6 +349,7 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
           `expected X-Bivrotha-App ${show(e.header)} on ${r.method} ${r.path}, got ${show(h)}`,
         );
     }
+  if (e.provenance) out.push(...provenanceProblems(ok, e.provenance));
   if (inv)
     for (const r of ok)
       for (const ev of eventsOf(r)) {
