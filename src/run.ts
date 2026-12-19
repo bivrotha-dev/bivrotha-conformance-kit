@@ -207,7 +207,11 @@ export async function runConformance(o: RunOptions): Promise<Report> {
           edge.reset();
           return finish(c.name, async (s) => {
             let report: Reply = { ok: true };
-            const steps: Raw[] = [...(c.steps as Raw[]), { do: "flush" }];
+            const steps: Raw[] = [
+              ...(c.init ? [{ do: "init", options: c.init } as Raw] : []),
+              ...(c.steps as Raw[]),
+              { do: "flush" },
+            ];
             const e = c.expect;
             if (
               e.storageEmpty !== undefined ||

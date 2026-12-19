@@ -148,7 +148,13 @@ export function checkServerCase(c: ServerCase, o: ServerOutcome): string[] {
 }
 
 export type Step =
-  | { do: "track"; name?: string; times?: number }
+  | {
+      do: "track";
+      name?: string;
+      times?: number;
+      options?: { groupId?: string };
+      actor?: Record<string, unknown>;
+    }
   | { do: "consent"; state: string }
   | { do: "flush" }
   | { do: "restart" }
@@ -161,6 +167,14 @@ export interface StepExpect {
   sent?: string[][];
   /** Number of events in each accepted batch. */
   sentCounts?: number[];
+  /** `groupId` of each accepted event (a `$` event not counted), in order. */
+  sentGroupIds?: string[];
+  /** Event name -> the `actor` the accepted event carried (null = none). */
+  actors?: Record<string, Record<string, unknown> | null>;
+  /** Every accepted batch carries a batch-level `sentAt` (RFC 3339). */
+  batchSentAt?: boolean;
+  /** Every accepted event's batch was sent at least this many ms after the event happened. */
+  sentAfterOccurredMs?: number;
   /** Path (with `?query` when it names one) of the first accepted request. */
   path?: string;
   storageEmpty?: boolean;
@@ -177,6 +191,8 @@ export interface StepCase {
   requires?: string[];
   sdks?: string[];
   appId?: string | null;
+  /** Extra client options, for example `groupId`. */
+  init?: { groupId?: string };
   steps: Step[];
   expect: StepExpect;
 }
@@ -214,6 +230,33 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
     const got = ok.map((r) => eventsOf(r).length);
     if (!same(got, e.sentCounts))
       out.push(`expected batches of ${show(e.sentCounts)} events, saw ${show(got)}`);
+  }
+  if (e.sentGroupIds) {
+    const got = ok.flatMap((r) => eventsOf(r).filter((x) => !String(x.eventName).startsWith("$")).map((x) => x.groupId));
+    if (!same(got, e.sentGroupIds))
+      out.push(`expected groupIds ${show(e.sentGroupIds)}, saw ${show(got as never)}`);
+  }
+  for (const [name, actor] of Object.entries(e.actors ?? {})) {
+    const ev = ok.flatMap(eventsOf).find((x) => x.eventName === name);
+    if (!same(ev?.actor ?? null, actor))
+      out.push(`expected ${name} to carry actor ${show(actor)}, saw ${show(ev?.actor ?? null)}`);
+  }
+  if (e.batchSentAt) {
+    if (!ok.length) out.push("expected an accepted batch with a sentAt, the edge accepted none");
+    for (const r of ok)
+      if (!isObj(r.body) || Number.isNaN(Date.parse(String(r.body.sentAt))))
+        out.push(`expected a batch-level sentAt on ${r.method} ${r.path}`);
+  }
+  if (e.sentAfterOccurredMs !== undefined) {
+    if (!ok.length) out.push("expected an accepted batch, the edge accepted none");
+    for (const r of ok)
+      for (const x of eventsOf(r)) {
+        const lag = isObj(r.body)
+          ? Date.parse(String(r.body.sentAt)) - Date.parse(String(x.occurredAt))
+          : Number.NaN;
+        if (!(lag >= e.sentAfterOccurredMs))
+          out.push(`expected ${x.eventName} sent at least ${e.sentAfterOccurredMs} ms after it happened, lag ${lag}`);
+      }
   }
   if (e.path !== undefined) {
     const r = ok[0];

@@ -74,11 +74,17 @@
         "name": { "type": "string", "minLength": 1 },
         "requires": {
           "type": "array",
-          "items": { "type": "string", "enum": ["timer"] },
-          "description": "Abilities the runner must have; a runner without one skips the case. `timer` = a fake clock for the `advance` step."
+          "items": { "type": "string", "enum": ["timer", "actor"] },
+          "description": "Abilities the runner must have; a runner without one skips the case. `timer` = a fake clock for the `advance` step; `actor` = the `actor` option of `track`."
         },
         "sdks": { "type": "array", "items": { "type": "string" }, "description": "Only these SDKs run the case." },
         "appId": { "type": ["string", "null"], "description": "App id the client is configured with (the appId section)." },
+        "init": {
+          "type": "object",
+          "description": "Extra client options.",
+          "properties": { "groupId": { "type": "string", "description": "The group every event belongs to unless a call names another." } },
+          "additionalProperties": false
+        },
         "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
         "expect": { "$ref": "#/$defs/expect" }
       },
@@ -93,7 +99,14 @@
           "properties": {
             "do": { "const": "track" },
             "name": { "type": "string", "description": "Event name." },
-            "times": { "type": "integer", "minimum": 1, "description": "Track this event n times." }
+            "times": { "type": "integer", "minimum": 1, "description": "Track this event n times." },
+            "actor": { "type": "object", "description": "The actor sent with the event (needs the `actor` ability)." },
+            "options": {
+              "type": "object",
+              "properties": { "groupId": { "type": "string" } },
+              "additionalProperties": false,
+              "description": "Per-call options."
+            }
           },
           "additionalProperties": false
         },
@@ -136,6 +149,10 @@
           "description": "Event names of each batch the edge accepted (2xx), in order. Events whose name starts with `$` are not counted."
         },
         "sentCounts": { "type": "array", "items": { "type": "integer" }, "description": "Number of events in each accepted batch." },
+        "actors": { "type": "object", "description": "Event name -> the `actor` the accepted event carried (null = none).", "additionalProperties": { "type": ["object", "null"] } },
+        "batchSentAt": { "type": "boolean", "description": "Every accepted batch carries a batch-level `sentAt` (RFC 3339)." },
+        "sentAfterOccurredMs": { "type": "integer", "minimum": 0, "description": "Every accepted event's batch was sent at least this many ms after the event happened." },
+        "sentGroupIds": { "type": "array", "items": { "type": "string" }, "description": "`groupId` of each accepted event, in order (events whose name starts with `$` are not counted)." },
         "path": { "type": "string", "description": "Path of the first accepted request; with a `?` it includes the query." },
         "storageEmpty": { "type": "boolean", "description": "Nothing is kept on the device (the driver reports it for the `storage` step)." },
         "queueEmpty": { "type": "boolean", "description": "The persisted send queue is empty (reported for the `storage` step)." },

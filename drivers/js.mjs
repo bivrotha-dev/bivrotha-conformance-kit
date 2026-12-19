@@ -31,8 +31,10 @@ const gate = {
     return () => subs.delete(f);
   },
 };
+let init = {};
 const make = () =>
   createClient({
+    ...init,
     propertyKey: process.env.BIVROTHA_PROPERTY,
     endpoint: process.env.BIVROTHA_ENDPOINT,
     remoteConfig: false,
@@ -42,8 +44,13 @@ let cl = make();
 
 async function step(s) {
   switch (s.do) {
+    case "init":
+      cl.destroy();
+      init = s.options ?? {};
+      cl = make();
+      return {};
     case "track":
-      for (let i = 0; i < (s.times ?? 1); i++) cl.track(s.name ?? "e");
+      for (let i = 0; i < (s.times ?? 1); i++) cl.track(s.name ?? "e", undefined, s.options);
       return {};
     case "consent":
       status = s.state;
