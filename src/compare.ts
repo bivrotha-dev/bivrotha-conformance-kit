@@ -52,12 +52,35 @@ export function same(a: unknown, b: unknown): boolean {
 
 const show = (v: unknown): string => JSON.stringify(v);
 
-/** The events of a request body: a batch carries `events`, a single send is the event itself. */
-export function eventsOf(r: Recorded): Record<string, unknown>[] {
+/** Fields of a batch's `defaults` merged one level deep into each event (EV-20); the rest are whole values. */
+const MERGED_DEFAULTS = ["context", "subject", "provenance"];
+
+/** The events exactly as sent: a batch carries `events`, a single send is the event itself. */
+export function wireEventsOf(r: Recorded): Record<string, unknown>[] {
   if (!isObj(r.body)) return [];
   if (Array.isArray(r.body.events)) return r.body.events.filter(isObj);
   return typeof r.body.eventName === "string" ? [r.body] : [];
 }
+
+/** The events of a request body in the long form: the batch's `defaults` fill what an event omits (as the edge does). */
+export function eventsOf(r: Recorded): Record<string, unknown>[] {
+  const evs = wireEventsOf(r);
+  const d = isObj(r.body) && isObj(r.body.defaults) ? r.body.defaults : undefined;
+  if (!d) return evs;
+  return evs.map((e) => {
+    const out = { ...e };
+    for (const [k, v] of Object.entries(d)) {
+      if (k === "sentAt") continue;
+      if (MERGED_DEFAULTS.includes(k) && isObj(v)) out[k] = { ...v, ...(isObj(e[k]) ? e[k] : {}) };
+      else if (!(k in e)) out[k] = v;
+    }
+    return out;
+  });
+}
+
+/** The client clock of a batch: top-level `sentAt`, or the one in `defaults` (EV-20). */
+const sentAtOf = (r: Recorded): unknown =>
+  isObj(r.body) ? (r.body.sentAt ?? (isObj(r.body.defaults) ? r.body.defaults.sentAt : undefined)) : undefined;
 
 const accepted = (r: Recorded) => r.status >= 200 && r.status < 300;
 /** Requests that send data; the runner's GETs (remote config, flags) and preflights are not counted. */
@@ -175,6 +198,8 @@ export interface StepExpect {
   batchSentAt?: boolean;
   /** Every accepted event's batch was sent at least this many ms after the event happened. */
   sentAfterOccurredMs?: number;
+  /** EV-20: the first accepted batch body has these keys in `defaults`, and its events omit these keys. */
+  wire?: { defaults?: string[]; eventsOmit?: string[] };
   /** Path (with `?query` when it names one) of the first accepted request. */
   path?: string;
   storageEmpty?: boolean;
@@ -244,7 +269,7 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
   if (e.batchSentAt) {
     if (!ok.length) out.push("expected an accepted batch with a sentAt, the edge accepted none");
     for (const r of ok)
-      if (!isObj(r.body) || Number.isNaN(Date.parse(String(r.body.sentAt))))
+      if (!isObj(r.body) || Number.isNaN(Date.parse(String(sentAtOf(r)))))
         out.push(`expected a batch-level sentAt on ${r.method} ${r.path}`);
   }
   if (e.sentAfterOccurredMs !== undefined) {
@@ -252,11 +277,21 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
     for (const r of ok)
       for (const x of eventsOf(r)) {
         const lag = isObj(r.body)
-          ? Date.parse(String(r.body.sentAt)) - Date.parse(String(x.occurredAt))
+          ? Date.parse(String(sentAtOf(r))) - Date.parse(String(x.occurredAt))
           : Number.NaN;
         if (!(lag >= e.sentAfterOccurredMs))
           out.push(`expected ${x.eventName} sent at least ${e.sentAfterOccurredMs} ms after it happened, lag ${lag}`);
       }
+  }
+  if (e.wire) {
+    const r = ok[0];
+    const body = r && isObj(r.body) ? r.body : undefined;
+    const defaults = body && isObj(body.defaults) ? body.defaults : {};
+    for (const k of e.wire.defaults ?? [])
+      if (!(k in defaults)) out.push(`expected the batch body to carry ${k} in defaults, saw ${show(Object.keys(defaults))}`);
+    for (const k of e.wire.eventsOmit ?? [])
+      for (const x of r ? wireEventsOf(r) : [])
+        if (k in x) out.push(`expected ${String(x.eventName)} to leave ${k} to the batch defaults`);
   }
   if (e.path !== undefined) {
     const r = ok[0];
