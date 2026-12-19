@@ -157,7 +157,18 @@
         "storageEmpty": { "type": "boolean", "description": "Nothing is kept on the device (the driver reports it for the `storage` step)." },
         "queueEmpty": { "type": "boolean", "description": "The persisted send queue is empty (reported for the `storage` step)." },
         "errors": { "type": "array", "items": { "type": "string" }, "description": "`kind` of each error handed to the client's error callback, in order (reported for the `storage` step)." },
-        "header": { "type": ["string", "null"], "description": "Value of X-Bivrotha-App on every request; null = the header is absent." }
+        "header": { "type": ["string", "null"], "description": "Value of X-Bivrotha-App on every request; null = the header is absent." },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Every accepted event (a `$` event and consent.revoke are not counted) carries `provenance.sdk` and `provenance.sdkVersion` matching these regular expressions: the name of the SDK that built it and its version.",
+      "required": ["sdk", "sdkVersion"],
+      "properties": {
+        "sdk": { "type": "string", "description": "Regular expression provenance.sdk matches, e.g. ^bivrotha-." },
+        "sdkVersion": { "type": "string", "description": "Regular expression provenance.sdkVersion matches, e.g. a semver." }
       },
       "additionalProperties": false
     },
@@ -177,7 +188,8 @@
         "body": { "type": "object", "description": "Subset the first request body must contain." },
         "sameIdempotencyKey": { "type": "boolean", "description": "Every attempt carries the same Idempotency-Key." },
         "errorStatus": { "type": "integer", "description": "The client reports an error with this HTTP status." },
-        "batchEvents": { "type": "array", "items": { "type": "string" }, "description": "Event names in the first request's batch." }
+        "batchEvents": { "type": "array", "items": { "type": "string" }, "description": "Event names in the first request's batch." },
+        "provenance": { "$ref": "#/$defs/provenance" }
       },
       "additionalProperties": false
     },
