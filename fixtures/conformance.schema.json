@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bivrotha SDK conformance file",
+  "description": "The shape of sdk/conformance.json: the cases every Bivrotha client runs. The sections `server`, `browser` and `mobile` are the ones @bivrotha/conformance runs against a driver; every other section holds the cases of one SDK feature, run by the SDK's own tests. `version` follows docs/sdk-conformance.md: a changed case bumps the minor version, a changed meaning the major version.",
+  "type": "object",
+  "required": ["version", "note", "browser", "server", "mobile"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "note": { "type": "string" },
+    "browser": { "$ref": "#/$defs/stepSection" },
+    "server": {
+      "type": "object",
+      "required": ["note", "cases"],
+      "properties": {
+        "note": { "type": "string" },
+        "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/serverCase" } }
+      },
+      "additionalProperties": false
+    },
+    "mobile": {
+      "type": "object",
+      "required": ["note", "invariants", "cases"],
+      "properties": {
+        "note": { "type": "string" },
+        "invariants": {
+          "type": "object",
+          "required": ["eventId", "purpose", "schemaVersion"],
+          "properties": {
+            "eventId": { "type": "string", "description": "Regular expression every accepted event id matches." },
+            "purpose": { "type": "string" },
+            "schemaVersion": { "type": "integer" }
+          },
+          "additionalProperties": false
+        },
+        "bucket": { "type": "array", "description": "Flag bucketing vectors that pin the SDKs to the engine." },
+        "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stepCase" } },
+        "requiresNote": { "type": "string" },
+        "rulesNote": { "type": "string" },
+        "rules": { "type": "array", "description": "Remote-config rule vectors, run by each SDK's own tests." }
+      },
+      "additionalProperties": false
+    },
+    "appId": { "$ref": "#/$defs/stepSection" }
+  },
+  "additionalProperties": { "$ref": "#/$defs/openSection" },
+  "$defs": {
+    "openSection": {
+      "type": "object",
+      "description": "Cases of one SDK feature (lookalike, recommend, management, ingest, webhooks ...), run by each SDK's own tests.",
+      "required": ["cases"],
+      "properties": {
+        "note": { "type": "string" },
+        "cases": {
+          "type": "array",
+          "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1 } } }
+        }
+      }
+    },
+    "stepSection": {
+      "type": "object",
+      "required": ["cases"],
+      "properties": {
+        "note": { "type": "string" },
+        "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stepCase" } }
+      },
+      "additionalProperties": false
+    },
+    "stepCase": {
+      "type": "object",
+      "description": "One client, driven by steps over a recording edge; `expect` is compared with what the edge saw.",
+      "required": ["name", "steps", "expect"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "requires": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["timer"] },
+          "description": "Abilities the runner must have; a runner without one skips the case. `timer` = a fake clock for the `advance` step."
+        },
+        "sdks": { "type": "array", "items": { "type": "string" }, "description": "Only these SDKs run the case." },
+        "appId": { "type": ["string", "null"], "description": "App id the client is configured with (the appId section)." },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "expect": { "$ref": "#/$defs/expect" }
+      },
+      "additionalProperties": false
+    },
+    "step": {
+      "description": "One step the runner performs: `track`, `consent`, `flush`, `restart`, `storage` are sent to the driver; `net` is performed by the runner on its edge; `advance` is sent to a driver that has the `timer` ability.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["do"],
+          "properties": {
+            "do": { "const": "track" },
+            "name": { "type": "string", "description": "Event name." },
+            "times": { "type": "integer", "minimum": 1, "description": "Track this event n times." }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["do", "state"],
+          "properties": {
+            "do": { "const": "consent" },
+            "state": { "type": "string", "enum": ["granted", "denied", "unknown"] }
+          },
+          "additionalProperties": false
+        },
+        { "type": "object", "required": ["do"], "properties": { "do": { "const": "flush" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "const": "restart" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "const": "storage" } }, "additionalProperties": false },
+        {
+          "type": "object",
+          "required": ["do", "state"],
+          "properties": {
+            "do": { "const": "net" },
+            "state": { "type": "string", "enum": ["ok", "offline", "503"], "description": "How the edge answers from now on." }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["do", "ms"],
+          "properties": { "do": { "const": "advance" }, "ms": { "type": "integer", "minimum": 0 } },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "expect": {
+      "type": "object",
+      "description": "What the edge must have seen, and what the client must report. Every key is optional.",
+      "properties": {
+        "sent": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } },
+          "description": "Event names of each batch the edge accepted (2xx), in order. Events whose name starts with `$` are not counted."
+        },
+        "sentCounts": { "type": "array", "items": { "type": "integer" }, "description": "Number of events in each accepted batch." },
+        "path": { "type": "string", "description": "Path of the first accepted request; with a `?` it includes the query." },
+        "storageEmpty": { "type": "boolean", "description": "Nothing is kept on the device (the driver reports it for the `storage` step)." },
+        "queueEmpty": { "type": "boolean", "description": "The persisted send queue is empty (reported for the `storage` step)." },
+        "errors": { "type": "array", "items": { "type": "string" }, "description": "`kind` of each error handed to the client's error callback, in order (reported for the `storage` step)." },
+        "header": { "type": ["string", "null"], "description": "Value of X-Bivrotha-App on every request; null = the header is absent." }
+      },
+      "additionalProperties": false
+    },
+    "serverCase": {
+      "type": "object",
+      "description": "A server client configured with `consent`, answered with `responses` in order, and given `calls`; what reached the edge is compared with the other keys.",
+      "required": ["name", "consent", "responses", "calls", "requests"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "consent": { "type": ["array", "null"], "items": { "type": "string" }, "description": "Purposes the client is given; null = none (fail-closed)." },
+        "responses": { "type": "array", "items": { "type": "integer" }, "description": "HTTP statuses the edge answers with, one per request; later requests get 202." },
+        "calls": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/serverCall" } },
+        "requests": { "type": "integer", "minimum": 0, "description": "Requests that must reach the edge (retries count)." },
+        "live": { "type": "boolean", "description": "The case also makes sense against a live edge (`--live`)." },
+        "path": { "type": "string", "description": "Path of the first request." },
+        "uuidv7": { "type": "boolean", "description": "The first request carries a UUIDv7 eventId." },
+        "body": { "type": "object", "description": "Subset the first request body must contain." },
+        "sameIdempotencyKey": { "type": "boolean", "description": "Every attempt carries the same Idempotency-Key." },
+        "errorStatus": { "type": "integer", "description": "The client reports an error with this HTTP status." },
+        "batchEvents": { "type": "array", "items": { "type": "string" }, "description": "Event names in the first request's batch." }
+      },
+      "additionalProperties": false
+    },
+    "serverCall": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["op", "event", "props", "subject", "purpose"],
+          "properties": {
+            "op": { "const": "track" },
+            "event": { "type": "string" },
+            "props": { "type": "object" },
+            "subject": { "type": "object" },
+            "purpose": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["op", "events"],
+          "properties": {
+            "op": { "const": "batch" },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["event", "purpose"],
+                "properties": { "event": { "type": "string" }, "purpose": { "type": "string" } },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["op", "accountId", "contact"],
+          "properties": {
+            "op": { "const": "identify" },
+            "accountId": { "type": "string" },
+            "contact": {
+              "type": "object",
+              "properties": { "email": { "type": "string" }, "phone": { "type": "string" } },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

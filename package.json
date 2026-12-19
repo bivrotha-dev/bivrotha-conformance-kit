@@ -1,0 +1,49 @@
+{
+  "name": "@bivrotha/conformance",
+  "version": "0.1.0",
+  "description": "Conformance kit for Bivrotha clients: versioned fixtures and a language-neutral runner that drives your client through a mock edge",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bivrotha-dev/bivrotha-conformance.git"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "bin": { "bivrotha-conformance": "./bin/bivrotha-conformance.mjs" },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./fixtures/*": "./fixtures/*",
+    "./drivers/*": "./drivers/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "bin", "fixtures", "drivers", "CHANGELOG.md"],
+  "scripts": {
+    "prebuild": "node scripts/build.mjs fixtures",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "biome ci .",
+    "pretest": "node scripts/build.mjs fixtures",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs"
+  },
+  "peerDependencies": {
+    "@bivrotha/node": "workspace:^",
+    "@bivrotha/sdk": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@bivrotha/node": { "optional": true },
+    "@bivrotha/sdk": { "optional": true }
+  },
+  "devDependencies": {
+    "@bivrotha/node": "workspace:^",
+    "@bivrotha/sdk": "workspace:^",
+    "@biomejs/biome": "catalog:",
+    "@types/node": "^24.0.0",
+    "esbuild": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "keywords": ["bivrotha", "conformance", "sdk", "test"]
+}

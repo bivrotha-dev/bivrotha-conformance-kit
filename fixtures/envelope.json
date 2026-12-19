@@ -1,0 +1,35 @@
+{
+  "eventId": "01939c2e-7b1a-7c3e-9f00-1a2b3c4d5e6f",
+  "eventName": "purchase",
+  "schemaVersion": 1,
+  "occurredAt": "2026-12-02T10:15:30Z",
+  "receivedAt": "2026-12-02T10:15:31.250Z",
+  "tenantId": "01939c2e-0000-7000-8000-000000000001",
+  "propertyId": "01939c2e-0000-7000-8000-000000000002",
+  "subject": {
+    "propertyIdScoped": "p_abc123",
+    "accountId": "acct_42"
+  },
+  "consentRef": "cm_rcpt_9f8e7d",
+  "purposes": ["PURPOSE_PERSONALIZATION", "PURPOSE_ANALYTICS"],
+  "context": {
+    "pageUrl": "https://shop.example.com/checkout",
+    "referrer": "https://shop.example.com/cart",
+    "locale": "en-US"
+  },
+  "intrinsic": {
+    "country": "US",
+    "deviceClass": "desktop",
+    "browserFamily": "firefox"
+  },
+  "attributes": {
+    "order_id": "o-1001",
+    "total": 59.9,
+    "items": [{"sku": "A1", "qty": 2}]
+  },
+  "sharing": "SHARING_NETWORK",
+  "provenance": {
+    "sdk": "bivrotha-js",
+    "sdkVersion": "0.1.0"
+  }
+}

@@ -1,0 +1,272 @@
+// The comparison of what a client did with what a conformance case expects. Pure functions, no
+// runtime APIs: the runner calls them with the requests its mock edge recorded, and the Node and
+// browser SDK tests call them with the requests of their own fake fetch, so there is one
+// implementation of "this case passed".
+
+/** One request the edge saw. Header names are lower case. */
+export interface Recorded {
+  method: string;
+  /** Path without the query. */
+  path: string;
+  /** Query string with its `?`, or "". */
+  search: string;
+  headers: Record<string, string>;
+  /** Parsed JSON body; null when there was none or it was not JSON. */
+  body: unknown;
+  /** The status the edge answered; 0 when the connection was dropped. */
+  status: number;
+}
+
+/** Event ids are UUIDv7. */
+export const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** Same rule as Jest's toMatchObject: every expected key matches; arrays match element by element. */
+export function subset(actual: unknown, expected: unknown): boolean {
+  if (isObj(expected)) {
+    if (!isObj(actual)) return false;
+    return Object.entries(expected).every(([k, v]) => subset(actual[k], v));
+  }
+  if (Array.isArray(expected)) {
+    return (
+      Array.isArray(actual) &&
+      actual.length === expected.length &&
+      expected.every((v, i) => subset(actual[i], v))
+    );
+  }
+  return actual === expected;
+}
+
+/** Deep equality for JSON values. */
+export function same(a: unknown, b: unknown): boolean {
+  if (isObj(a) && isObj(b)) {
+    const ka = Object.keys(a);
+    return ka.length === Object.keys(b).length && ka.every((k) => k in b && same(a[k], b[k]));
+  }
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((v, i) => same(v, b[i]));
+  return a === b;
+}
+
+const show = (v: unknown): string => JSON.stringify(v);
+
+/** The events of a request body: a batch carries `events`, a single send is the event itself. */
+export function eventsOf(r: Recorded): Record<string, unknown>[] {
+  if (!isObj(r.body)) return [];
+  if (Array.isArray(r.body.events)) return r.body.events.filter(isObj);
+  return typeof r.body.eventName === "string" ? [r.body] : [];
+}
+
+const accepted = (r: Recorded) => r.status >= 200 && r.status < 300;
+/** Requests that send data; the runner's GETs (remote config, flags) and preflights are not counted. */
+export const sends = (rs: Recorded[]): Recorded[] =>
+  rs.filter((r) => r.method !== "GET" && r.method !== "OPTIONS" && r.method !== "HEAD");
+
+/** One line per request, for failure messages. */
+export function describeRequests(rs: Recorded[]): string {
+  if (!rs.length) return "no requests were recorded";
+  return rs
+    .map(
+      (r, i) =>
+        `  ${i + 1}. ${r.method} ${r.path}${r.search} -> ${r.status || "dropped"} ${show(r.body)}`,
+    )
+    .join("\n");
+}
+
+/** A case of the `server` section: calls on a client, answers the edge gives, what must reach it. */
+export interface ServerCase {
+  name: string;
+  consent: string[] | null;
+  responses: number[];
+  calls: ServerCall[];
+  requests: number;
+  live?: boolean;
+  path?: string;
+  uuidv7?: boolean;
+  body?: Record<string, unknown>;
+  sameIdempotencyKey?: boolean;
+  errorStatus?: number;
+  batchEvents?: string[];
+}
+
+export type ServerCall =
+  | {
+      op: "track";
+      event: string;
+      props: Record<string, unknown>;
+      subject: Record<string, string>;
+      purpose: string;
+    }
+  | { op: "batch"; events: { event: string; purpose: string }[] }
+  | { op: "identify"; accountId: string; contact: { email?: string; phone?: string } };
+
+/** What happened while a server case ran. */
+export interface ServerOutcome {
+  requests: Recorded[];
+  /** The errors the client reported, in order. */
+  errors: { status?: number | undefined; message?: string | undefined }[];
+}
+
+/** Problems with a server case's outcome; empty when it passed. */
+export function checkServerCase(c: ServerCase, o: ServerOutcome): string[] {
+  const out: string[] = [];
+  const seen = sends(o.requests);
+  const first = seen[0];
+  if (seen.length !== c.requests)
+    out.push(`expected ${c.requests} request(s) to the edge, saw ${seen.length}`);
+  if (c.path !== undefined && first?.path !== c.path)
+    out.push(
+      `expected the first request to go to ${c.path}, it went to ${first?.path ?? "nowhere"}`,
+    );
+  if (c.uuidv7) {
+    const id = isObj(first?.body) ? String(first.body.eventId) : "";
+    if (!UUID_V7.test(id)) out.push(`expected a UUIDv7 eventId, got ${show(id)}`);
+  }
+  if (c.body && !subset(first?.body, c.body))
+    out.push(
+      `expected the first request body to contain ${show(c.body)}, got ${show(first?.body)}`,
+    );
+  if (c.sameIdempotencyKey) {
+    const keys = seen.map((r) => r.headers["idempotency-key"]);
+    if (!keys[0]) out.push("expected an Idempotency-Key header on the first request");
+    else if (new Set(keys).size !== 1)
+      out.push(`expected the same Idempotency-Key on every attempt, saw ${show(keys)}`);
+  }
+  if (c.errorStatus !== undefined && o.errors[0]?.status !== c.errorStatus)
+    out.push(
+      `expected the client to report an error with status ${c.errorStatus}, got ${show(o.errors[0]?.status ?? null)}`,
+    );
+  if (c.batchEvents) {
+    const names = first ? eventsOf(first).map((e) => e.eventName) : [];
+    if (!same(names, c.batchEvents))
+      out.push(`expected the batch to hold ${show(c.batchEvents)}, it held ${show(names)}`);
+  }
+  if (out.length) out.push(`requests the edge saw:\n${describeRequests(o.requests)}`);
+  return out;
+}
+
+export type Step =
+  | { do: "track"; name?: string; times?: number }
+  | { do: "consent"; state: string }
+  | { do: "flush" }
+  | { do: "restart" }
+  | { do: "storage" }
+  | { do: "net"; state: "ok" | "offline" | "503" }
+  | { do: "advance"; ms: number };
+
+export interface StepExpect {
+  /** Event names of each batch the edge accepted, in order. */
+  sent?: string[][];
+  /** Number of events in each accepted batch. */
+  sentCounts?: number[];
+  /** Path (with `?query` when it names one) of the first accepted request. */
+  path?: string;
+  storageEmpty?: boolean;
+  queueEmpty?: boolean;
+  /** `kind` of each error the client reported, in order. */
+  errors?: string[];
+  /** Value of the X-Bivrotha-App header on every request; null = absent. */
+  header?: string | null;
+}
+
+/** A case of the `browser`, `mobile` or `appId` section. */
+export interface StepCase {
+  name: string;
+  requires?: string[];
+  sdks?: string[];
+  appId?: string | null;
+  steps: Step[];
+  expect: StepExpect;
+}
+
+/** What happened while a step case ran. `undefined` = the client did not report it. */
+export interface StepOutcome {
+  requests: Recorded[];
+  storageEmpty?: boolean | undefined;
+  queueEmpty?: boolean | undefined;
+  errors?: string[] | undefined;
+}
+
+/** What every accepted event must look like (`mobile.invariants` of the fixture). */
+export interface Invariants {
+  eventId: string;
+  schemaVersion: number;
+}
+
+const batchNames = (r: Recorded) =>
+  eventsOf(r)
+    .map((e) => String(e.eventName))
+    .filter((n) => !n.startsWith("$"));
+
+/** Problems with a step case's outcome; empty when it passed. */
+export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): string[] {
+  const out: string[] = [];
+  const e = c.expect;
+  const ok = sends(o.requests).filter(accepted);
+  if (e.sent) {
+    const got = ok.map(batchNames).filter((b) => b.length);
+    if (!same(got, e.sent))
+      out.push(`expected the edge to accept ${show(e.sent)}, it accepted ${show(got)}`);
+  }
+  if (e.sentCounts) {
+    const got = ok.map((r) => eventsOf(r).length);
+    if (!same(got, e.sentCounts))
+      out.push(`expected batches of ${show(e.sentCounts)} events, saw ${show(got)}`);
+  }
+  if (e.path !== undefined) {
+    const r = ok[0];
+    const got = r ? (e.path.includes("?") ? `${r.path}${r.search}` : r.path) : undefined;
+    if (got !== e.path)
+      out.push(`expected the first accepted request at ${e.path}, got ${show(got ?? null)}`);
+  }
+  const reported = (what: string, want: unknown, got: unknown) => {
+    if (got === undefined)
+      out.push(`expected ${what} ${show(want)} but the driver did not report it`);
+    else if (!same(got, want)) out.push(`expected ${what} ${show(want)}, got ${show(got)}`);
+  };
+  if (e.storageEmpty !== undefined) reported("storageEmpty", e.storageEmpty, o.storageEmpty);
+  if (e.queueEmpty !== undefined) reported("queueEmpty", e.queueEmpty, o.queueEmpty);
+  if (e.errors !== undefined) reported("errors", e.errors, o.errors);
+  if (e.header !== undefined)
+    for (const r of sends(o.requests)) {
+      const h = r.headers["x-bivrotha-app"] ?? null;
+      if (h !== e.header)
+        out.push(
+          `expected X-Bivrotha-App ${show(e.header)} on ${r.method} ${r.path}, got ${show(h)}`,
+        );
+    }
+  if (inv)
+    for (const r of ok)
+      for (const ev of eventsOf(r)) {
+        if (String(ev.eventName).startsWith("$") || ev.eventName === "consent.revoke") continue;
+        if (!new RegExp(inv.eventId).test(String(ev.eventId)))
+          out.push(`eventId ${show(ev.eventId)} of ${show(ev.eventName)} is not a UUIDv7`);
+        if (ev.schemaVersion !== inv.schemaVersion)
+          out.push(
+            `schemaVersion of ${show(ev.eventName)} is ${show(ev.schemaVersion)}, expected ${inv.schemaVersion}`,
+          );
+      }
+  if (out.length) out.push(`requests the edge saw:\n${describeRequests(o.requests)}`);
+  return out;
+}
+
+const kindOf = (v: unknown): string =>
+  v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
+
+/**
+ * Shape of an event against the golden envelope (proto/testdata/envelope.json): the identity fields
+ * are there and every field the golden file also has is of the same JSON type. Extra fields are
+ * allowed; the edge, not the SDK, owns the rest of the envelope.
+ */
+export function envelopeProblems(event: Record<string, unknown>, golden: unknown): string[] {
+  const out: string[] = [];
+  for (const k of ["eventId", "eventName", "schemaVersion"])
+    if (event[k] === undefined) out.push(`the event has no ${k}`);
+  if (!isObj(golden)) return out;
+  for (const [k, v] of Object.entries(golden))
+    if (event[k] !== undefined && kindOf(event[k]) !== kindOf(v))
+      out.push(`${k} is ${kindOf(event[k])}, the envelope has ${kindOf(v)}`);
+  return out;
+}
