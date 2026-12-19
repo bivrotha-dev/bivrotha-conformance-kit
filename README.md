@@ -72,3 +72,5 @@ BIVROTHA_LIVE_PROPERTY=… BIVROTHA_LIVE_SECRET=… \
 ## License
 
 Apache-2.0.
+
+Found a problem with this package or its docs? [Open an issue](https://github.com/bivrotha-dev/bivrotha-conformance-kit/issues/new?template=sdk.yml).
