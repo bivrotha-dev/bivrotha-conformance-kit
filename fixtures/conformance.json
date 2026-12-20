@@ -31344,7 +31344,9 @@
           "members",
           "addMembers",
           "removeMembers",
-          "parent"
+          "parent",
+          "observedAt",
+          "source"
         ],
         "required": [],
         "extra": [
