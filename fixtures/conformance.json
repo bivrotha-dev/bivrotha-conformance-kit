@@ -25535,6 +25535,9 @@
       },
       {
         "name": "import dryRun and importId are query parameters, in this order after atomic and effects (EV-95, EV-98)",
+        "sdks": [
+          "node"
+        ],
         "consent": [
           "analytics"
         ],
@@ -25591,6 +25594,9 @@
       },
       {
         "name": "import lists the rows that were not accepted with their index in the array passed (EV-98)",
+        "sdks": [
+          "node"
+        ],
         "consent": [
           "analytics"
         ],
