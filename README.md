@@ -20,11 +20,11 @@ The exit code is 0 when every case passes, 1 when a case fails and 2 for a usage
 
 ## Sections
 
-| `--section` | Client | Cases |
-|---|---|---|
-| `server` | Server SDKs: authenticated, consent-gated `track`, `batch`, `identify`, retries | `fixtures/conformance.json` `server` |
-| `browser` | Browser SDK: nothing sent or stored before consent | `browser` |
-| `mobile` | Mobile SDKs: queue, restart, offline, flush timer | `mobile` |
+| `--section` | Client                                                                          | Cases                                |
+| ----------- | ------------------------------------------------------------------------------- | ------------------------------------ |
+| `server`    | Server SDKs: authenticated, consent-gated `track`, `batch`, `identify`, retries | `fixtures/conformance.json` `server` |
+| `browser`   | Browser SDK: nothing sent or stored before consent                              | `browser`                            |
+| `mobile`    | Mobile SDKs: queue, restart, offline, flush timer                               | `mobile`                             |
 
 `npx bivrotha-conformance list --section server` prints the case names; `--case <name>` runs one.
 
@@ -32,16 +32,16 @@ The exit code is 0 when every case passes, 1 when a case fails and 2 for a usage
 
 The runner starts your command once per case with these environment variables: `BIVROTHA_ENDPOINT` (the mock edge), `BIVROTHA_PROPERTY` (public key), `BIVROTHA_SECRET` and `BIVROTHA_KEY` (secret), `BIVROTHA_SECTION`, `BIVROTHA_CASE`. It writes one JSON step per line on stdin and reads one JSON reply per line on stdout. What the driver writes to stderr is shown when it exits or stops answering.
 
-| Step | Fields | Meaning |
-|---|---|---|
-| `consent` | `state` | The client is given this consent (a list of purposes for `server`; `granted`, `denied` or `unknown` for `browser` and `mobile`). Configure the client lazily: the first step that needs a client creates it. |
-| `track` | `name`, `props`, `subject`, `purpose` (`server`); `name`, `times` (client) | Send an event. |
-| `batch` | `events: [{event, purpose}]` | Send a batch (server). |
-| `identify` | `accountId`, `contact` | Identify (server). |
-| `flush` | | Send what is queued. |
-| `restart` | | Stop the client and start a new one on the same storage. |
-| `advance` | `ms` | Move the client's clock; only sent to drivers started with `--ability timer`. |
-| `storage` | | Report what the client keeps. |
+| Step       | Fields                                                                     | Meaning                                                                                                                                                                                                      |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `consent`  | `state`                                                                    | The client is given this consent (a list of purposes for `server`; `granted`, `denied` or `unknown` for `browser` and `mobile`). Configure the client lazily: the first step that needs a client creates it. |
+| `track`    | `name`, `props`, `subject`, `purpose` (`server`); `name`, `times` (client) | Send an event.                                                                                                                                                                                               |
+| `batch`    | `events: [{event, purpose}]`                                               | Send a batch (server).                                                                                                                                                                                       |
+| `identify` | `accountId`, `contact`                                                     | Identify (server).                                                                                                                                                                                           |
+| `flush`    |                                                                            | Send what is queued.                                                                                                                                                                                         |
+| `restart`  |                                                                            | Stop the client and start a new one on the same storage.                                                                                                                                                     |
+| `advance`  | `ms`                                                                       | Move the client's clock; only sent to drivers started with `--ability timer`.                                                                                                                                |
+| `storage`  |                                                                            | Report what the client keeps.                                                                                                                                                                                |
 
 The reply is `{"ok": true}`. A `storage` reply adds `storageEmpty`, `queueEmpty` and `errors` (the `kind` of each error the client handed to its error callback). When the client reports an error for a step, reply `{"ok": false, "error": {"status": 400, "message": "…"}}`. A step the client cannot do is `{"ok": false, "error": {"kind": "unsupported"}}`, and the case is reported as failed with the step named. The network states in the cases (`net`: `ok`, `offline`, `503`) are the runner's: it changes how the mock edge answers; the driver sees only failed requests.
 
