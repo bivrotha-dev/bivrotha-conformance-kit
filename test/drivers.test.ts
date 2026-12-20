@@ -75,6 +75,6 @@ describe("ready-made drivers", () => {
     });
     expect(r.results.filter((c) => c.status === "failed")).toEqual([]);
     // the three offline-age cases need `--ability timer`, which this driver does not declare
-    expect(r).toMatchObject({ passed: 5, skipped: 3 });
+    expect(r).toMatchObject({ passed: 7, skipped: 3 });
   });
 });

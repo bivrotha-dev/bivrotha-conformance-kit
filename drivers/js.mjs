@@ -13,6 +13,7 @@ for (const k of [
   "sessionStorage",
   "location",
   "HTMLElement",
+  "HTMLScriptElement",
   "Node",
 ])
   Object.defineProperty(globalThis, k, {
@@ -64,7 +65,16 @@ async function step(s) {
       cl = make(); // same localStorage, a new client
       return {};
     case "storage":
-      return { storageEmpty: win.localStorage.length === 0, errors: [] };
+      return {
+        storageEmpty: win.localStorage.length === 0,
+        // the event queue is the localStorage key `bvr_q` (`bvr_<name>_q` for a named instance)
+        queueEmpty: Object.keys(win.localStorage).every(
+          (k) =>
+            !/^bvr_(.+_)?q$/.test(k) ||
+            JSON.parse(win.localStorage.getItem(k) || "[]").length === 0,
+        ),
+        errors: [],
+      };
     default:
       return { unsupported: true };
   }

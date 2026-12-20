@@ -6674,8 +6674,17 @@
             {
               "kind": "limits",
               "subject": "activation_calls",
+              "from": "profile document and batch reads are counted as activation_calls_preview, never billed or refused",
+              "to": "one activation_calls unit per known profile read; a hard cap refuses them past the quota",
               "effective": "2027-01-18",
-              "changelogId": "2026-12-19:limits:OP-7:OP-Q4"
+              "changelogId": "2026-12-19:limits:OP-7:OP-Q4",
+              "plans": [
+                "free",
+                "growth",
+                "network",
+                "business",
+                "enterprise"
+              ]
             }
           ]
         }
@@ -21504,7 +21513,7 @@
             ]
           ],
           "context": {
-            "surface": "android",
+            "surface": "app",
             "app": {
               "name": "buyer",
               "version": "3.2.0",

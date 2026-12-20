@@ -276,6 +276,6 @@ describe("command line", () => {
       "json",
     ]);
     expect(dead.code).toBe(1);
-    expect(JSON.parse(dead.out).failed).toBe(5); // every browser case without the `timer` ability
+    expect(JSON.parse(dead.out).failed).toBe(7); // every browser case without the `timer` ability
   });
 });
