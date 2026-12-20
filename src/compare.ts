@@ -80,7 +80,9 @@ export function eventsOf(r: Recorded): Record<string, unknown>[] {
 
 /** The client clock of a batch: top-level `sentAt`, or the one in `defaults` (EV-20). */
 const sentAtOf = (r: Recorded): unknown =>
-  isObj(r.body) ? (r.body.sentAt ?? (isObj(r.body.defaults) ? r.body.defaults.sentAt : undefined)) : undefined;
+  isObj(r.body)
+    ? (r.body.sentAt ?? (isObj(r.body.defaults) ? r.body.defaults.sentAt : undefined))
+    : undefined;
 
 const accepted = (r: Recorded) => r.status >= 200 && r.status < 300;
 /** Requests that send data; the runner's GETs (remote config, flags) and preflights are not counted. */
@@ -292,7 +294,11 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
       out.push(`expected batches of ${show(e.sentCounts)} events, saw ${show(got)}`);
   }
   if (e.sentGroupIds) {
-    const got = ok.flatMap((r) => eventsOf(r).filter((x) => !String(x.eventName).startsWith("$")).map((x) => x.groupId));
+    const got = ok.flatMap((r) =>
+      eventsOf(r)
+        .filter((x) => !String(x.eventName).startsWith("$"))
+        .map((x) => x.groupId),
+    );
     if (!same(got, e.sentGroupIds))
       out.push(`expected groupIds ${show(e.sentGroupIds)}, saw ${show(got as never)}`);
   }
@@ -315,7 +321,9 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
           ? Date.parse(String(sentAtOf(r))) - Date.parse(String(x.occurredAt))
           : Number.NaN;
         if (!(lag >= e.sentAfterOccurredMs))
-          out.push(`expected ${x.eventName} sent at least ${e.sentAfterOccurredMs} ms after it happened, lag ${lag}`);
+          out.push(
+            `expected ${x.eventName} sent at least ${e.sentAfterOccurredMs} ms after it happened, lag ${lag}`,
+          );
       }
   }
   if (e.wire) {
@@ -323,7 +331,10 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
     const body = r && isObj(r.body) ? r.body : undefined;
     const defaults = body && isObj(body.defaults) ? body.defaults : {};
     for (const k of e.wire.defaults ?? [])
-      if (!(k in defaults)) out.push(`expected the batch body to carry ${k} in defaults, saw ${show(Object.keys(defaults))}`);
+      if (!(k in defaults))
+        out.push(
+          `expected the batch body to carry ${k} in defaults, saw ${show(Object.keys(defaults))}`,
+        );
     for (const k of e.wire.eventsOmit ?? [])
       for (const x of r ? wireEventsOf(r) : [])
         if (k in x) out.push(`expected ${String(x.eventName)} to leave ${k} to the batch defaults`);
