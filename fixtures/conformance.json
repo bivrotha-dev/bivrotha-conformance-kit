@@ -12336,10 +12336,8 @@
         "name": "billing usage export groups an invoice by label",
         "call": {
           "op": "billing.usageExport",
-          "args": {
-            "period": "2026-12",
-            "groupBy": "label:brand"
-          }
+          "period": "2026-12",
+          "groupBy": "label:brand"
         },
         "exchanges": [
           {
@@ -12404,9 +12402,7 @@
         "name": "billing usage export of a month with no invoice is a 404 error",
         "call": {
           "op": "billing.usageExport",
-          "args": {
-            "period": "2026-01"
-          }
+          "period": "2026-01"
         },
         "exchanges": [
           {
@@ -19517,7 +19513,7 @@
         },
         "expect": {
           "method": "GET",
-          "path": "/v1/segments/s1/membership/a1",
+          "path": "/v1/audiences/s1/members/a1",
           "query": {
             "country": "US"
           }
@@ -41621,7 +41617,7 @@
         },
         "expect": {
           "method": "GET",
-          "path": "/v1/segments/s1/membership/a1",
+          "path": "/v1/audiences/s1/members/a1",
           "query": {
             "group": "store-1"
           }
@@ -41645,7 +41641,7 @@
         },
         "expect": {
           "method": "GET",
-          "path": "/v1/segments/s1/membership/a1",
+          "path": "/v1/audiences/s1/members/a1",
           "query": {}
         },
         "returns": {
