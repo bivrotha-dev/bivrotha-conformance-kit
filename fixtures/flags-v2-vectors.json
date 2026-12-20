@@ -1965,5 +1965,718 @@
         }
       }
     ]
+  },
+  "v5": {
+    "note": "Flags SDK level 4 vectors (AJ-74 prerequisites and exclusion): engine, js, node and react-native pin them. A prerequisite is evaluated for the same context as the flag, from the flags of the document; a missing flag, a cycle or a chain deeper than 5 is not met and the flag serves its default with no exposure. exclusion {group, lo, hi}: bucket(\"layer\", group, bucket id) * 100 inside [lo, hi) runs the flag as usual, outside is the default with no exposure. The flags that use these fields carry min_sdk 4 on the edge; the min_sdk check is pinned in each SDK's own tests.",
+    "flags": [
+      {
+        "key": "base",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100
+      },
+      {
+        "key": "needs_base_on",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "base",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "needs_base_off",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "base",
+            "variant": "off"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "needs_missing",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "nope",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "half",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 50
+      },
+      {
+        "key": "needs_half_on",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "half",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "disabled_base",
+        "enabled": false,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100
+      },
+      {
+        "key": "needs_disabled_default",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "disabled_base",
+            "variant": "off"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "x",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "y",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "y",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "x",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "layer_left",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "exclusion": {
+          "group": "checkout",
+          "lo": 0,
+          "hi": 50
+        },
+        "min_sdk": 4
+      },
+      {
+        "key": "layer_right",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "exclusion": {
+          "group": "checkout",
+          "lo": 50,
+          "hi": 100
+        },
+        "min_sdk": 4
+      },
+      {
+        "key": "c0",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "c1",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "c1",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "c2",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "c2",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "c3",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "c3",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "c4",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "c4",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "c5",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "c5",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100,
+        "prerequisites": [
+          {
+            "flag": "c6",
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 4
+      },
+      {
+        "key": "c6",
+        "enabled": true,
+        "default_variant": "off",
+        "variants": [
+          {
+            "key": "on",
+            "weight": 1
+          },
+          {
+            "key": "off",
+            "weight": 0
+          }
+        ],
+        "rollout_pct": 100
+      }
+    ],
+    "cases": [
+      {
+        "name": "prerequisite met: the named flag serves the listed variant",
+        "flag": "needs_base_on",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "prerequisite not met: another variant is listed, the default is served",
+        "flag": "needs_base_off",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "a prerequisite that is not in the document is not met",
+        "flag": "needs_missing",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "a prerequisite follows the same subject: in the half rollout",
+        "flag": "needs_half_on",
+        "ctx": {
+          "subject": "bob",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "a prerequisite follows the same subject: outside the half rollout",
+        "flag": "needs_half_on",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "a prerequisite flag that is off serves its default, which can be the listed variant",
+        "flag": "needs_disabled_default",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "a chain of five prerequisites is followed",
+        "flag": "c1",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "a chain of six is not met",
+        "flag": "c0",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "the last link of the chain evaluates on its own",
+        "flag": "c6",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "a cycle is never met (x)",
+        "flag": "x",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "a cycle is never met (y)",
+        "flag": "y",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [0,50): carol is at 0.748 of the layer",
+        "flag": "layer_left",
+        "ctx": {
+          "subject": "carol",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "exclusion [50,100): carol is at 0.748 of the layer",
+        "flag": "layer_right",
+        "ctx": {
+          "subject": "carol",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [0,50): alice is at 25.801 of the layer",
+        "flag": "layer_left",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "exclusion [50,100): alice is at 25.801 of the layer",
+        "flag": "layer_right",
+        "ctx": {
+          "subject": "alice",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [0,50): frank is at 32.189 of the layer",
+        "flag": "layer_left",
+        "ctx": {
+          "subject": "frank",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "exclusion [50,100): frank is at 32.189 of the layer",
+        "flag": "layer_right",
+        "ctx": {
+          "subject": "frank",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [0,50): bob is at 77.302 of the layer",
+        "flag": "layer_left",
+        "ctx": {
+          "subject": "bob",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [50,100): bob is at 77.302 of the layer",
+        "flag": "layer_right",
+        "ctx": {
+          "subject": "bob",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "exclusion [0,50): dave is at 53.775 of the layer",
+        "flag": "layer_left",
+        "ctx": {
+          "subject": "dave",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [50,100): dave is at 53.775 of the layer",
+        "flag": "layer_right",
+        "ctx": {
+          "subject": "dave",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      },
+      {
+        "name": "exclusion [0,50): judy is at 50.084 of the layer",
+        "flag": "layer_left",
+        "ctx": {
+          "subject": "judy",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "off",
+          "value": "off",
+          "exposure": false
+        }
+      },
+      {
+        "name": "exclusion [50,100): judy is at 50.084 of the layer",
+        "flag": "layer_right",
+        "ctx": {
+          "subject": "judy",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": true
+        }
+      }
+    ]
   }
 }

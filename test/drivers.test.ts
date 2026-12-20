@@ -64,7 +64,7 @@ describe("ready-made drivers", () => {
       client: processDriver(d.command, { cwd: d.cwd }),
     });
     expect(r.results.filter((c) => c.status === "failed")).toEqual([]);
-    expect(r).toMatchObject({ passed: 7, skipped: 0 });
+    expect(r).toMatchObject({ passed: 9, skipped: 0 });
   });
 
   it("@bivrotha/sdk in happy-dom passes every browser case", async () => {
@@ -74,6 +74,7 @@ describe("ready-made drivers", () => {
       client: processDriver(d.command, { cwd: d.cwd }),
     });
     expect(r.results.filter((c) => c.status === "failed")).toEqual([]);
-    expect(r).toMatchObject({ passed: 2, skipped: 0 });
+    // the three offline-age cases need `--ability timer`, which this driver does not declare
+    expect(r).toMatchObject({ passed: 7, skipped: 3 });
   });
 });
