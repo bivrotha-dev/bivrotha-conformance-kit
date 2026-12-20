@@ -192,7 +192,7 @@ export async function runConformance(o: RunOptions): Promise<Report> {
   } else {
     const section = kit[o.section] as {
       cases: StepCase[];
-      invariants?: { eventId: string; schemaVersion: number };
+      invariants?: { eventId: string; schemaVersion: number | null };
     };
     const inv = kit.mobile.invariants;
     for (const c of section.cases)

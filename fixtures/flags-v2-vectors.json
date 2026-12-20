@@ -983,5 +983,987 @@
         "exposure": false
       }
     }
-  ]
+  ],
+  "v3": {
+    "note": "Flags v3 vectors (AJ-67 purpose, AJ-68 bucket_by and bucket_id, AJ-69 preference.<key>): engine, js, node and react-native pin them; the port SDKs pin them when INT-W11 ports the evaluator. ctx.bucket_id and ctx.preferences are new.",
+    "flags": [
+      {
+        "key": "nec_split",
+        "enabled": true,
+        "default_variant": "control",
+        "purpose": "necessary",
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "b",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "key": "nec_fixed",
+        "enabled": true,
+        "default_variant": "control",
+        "purpose": "necessary",
+        "rollout_pct": 100,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "b",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "environment",
+                "op": "eq",
+                "value": "prod"
+              }
+            ],
+            "variant": "b"
+          }
+        ]
+      },
+      {
+        "key": "fsi",
+        "enabled": true,
+        "default_variant": "control",
+        "bucket_by": "first_seen_id",
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "b",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "key": "pref",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "b",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "preference.tier",
+                "op": "eq",
+                "value": "gold"
+              }
+            ],
+            "variant": "b"
+          }
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "name": "necessary, no consent, assigned b",
+        "flag": "nec_split",
+        "ctx": {
+          "subject": "u1",
+          "personalization": false
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": true
+        }
+      },
+      {
+        "name": "necessary, no consent, assigned control",
+        "flag": "nec_split",
+        "ctx": {
+          "subject": "u10",
+          "personalization": false
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": true
+        }
+      },
+      {
+        "name": "necessary, no subject, fixed rule",
+        "flag": "nec_fixed",
+        "ctx": {
+          "personalization": false,
+          "environment": "prod"
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": false
+        }
+      },
+      {
+        "name": "necessary, no subject, split is the default",
+        "flag": "nec_split",
+        "ctx": {
+          "personalization": false
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "necessary, no subject, fixed rule not matching, split is the default",
+        "flag": "nec_fixed",
+        "ctx": {
+          "personalization": false,
+          "environment": "dev"
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "personalization flag without consent is the default",
+        "flag": "fsi",
+        "ctx": {
+          "subject": "u10",
+          "personalization": false
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "first_seen_id: the bucket id decides, not the subject",
+        "flag": "fsi",
+        "ctx": {
+          "subject": "u1",
+          "bucket_id": "u10",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": true
+        }
+      },
+      {
+        "name": "first_seen_id: the subject is hashed when there is no bucket id",
+        "flag": "fsi",
+        "ctx": {
+          "subject": "u10",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": true
+        }
+      },
+      {
+        "name": "first_seen_id: an empty bucket id falls back to the subject",
+        "flag": "fsi",
+        "ctx": {
+          "subject": "u10",
+          "bucket_id": "",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": true
+        }
+      },
+      {
+        "name": "preference condition matches",
+        "flag": "pref",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "preferences": {
+            "tier": "gold"
+          }
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": false
+        }
+      },
+      {
+        "name": "preference condition missing is the default",
+        "flag": "pref",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "preferences": {
+            "tier": "basic"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      }
+    ]
+  },
+  "v4": {
+    "note": "Flags SDK level 3 vectors (AJ-70 bucket_by group:<kind> with ctx.groups, AJ-73 semver_gte, semver_lt, semver_eq, before and after): engine, js, node and react-native pin them. ctx.groups is {kind: group id}; ctx.now is Unix ms, here 2026-12-17T10:00:00Z. The flags that need level 3 carry min_sdk 3; the min_sdk check itself is pinned in each SDK's own tests (the engine knows every operator and has no level).",
+    "flags": [
+      {
+        "key": "inventory_v2",
+        "enabled": true,
+        "default_variant": "control",
+        "bucket_by": "group:store",
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "b",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "key": "ver_gte",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.app_version",
+                "op": "semver_gte",
+                "value": "3.2.0"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      },
+      {
+        "key": "ver_lt",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.app_version",
+                "op": "semver_lt",
+                "value": "3.2.0"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      },
+      {
+        "key": "ver_eq",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.app_version",
+                "op": "semver_eq",
+                "value": "3.2.0"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      },
+      {
+        "key": "joined_recently",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.created_at",
+                "op": "after",
+                "value": "-30d"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      },
+      {
+        "key": "expires_soon",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.expires",
+                "op": "before",
+                "value": "+7d"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      },
+      {
+        "key": "expires_before_date",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.expires",
+                "op": "before",
+                "value": "2026-12-18T10:00:00Z"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      },
+      {
+        "key": "from_the_future",
+        "enabled": true,
+        "default_variant": "control",
+        "rollout_pct": 0,
+        "variants": [
+          {
+            "key": "control",
+            "weight": 50
+          },
+          {
+            "key": "on",
+            "weight": 50
+          }
+        ],
+        "rules": [
+          {
+            "conditions": [
+              {
+                "attr": "trait.expires",
+                "op": "after",
+                "value": "2026-12-18T10:00:00Z"
+              }
+            ],
+            "variant": "on"
+          }
+        ],
+        "min_sdk": 3
+      }
+    ],
+    "cases": [
+      {
+        "name": "group: first subject of s_9 gets b",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_1",
+          "personalization": true,
+          "groups": {
+            "store": "s_9"
+          }
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": true
+        }
+      },
+      {
+        "name": "group: second subject of s_9 gets the same variant",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_2",
+          "personalization": true,
+          "groups": {
+            "store": "s_9"
+          }
+        },
+        "expect": {
+          "variant": "b",
+          "value": "b",
+          "exposure": true
+        }
+      },
+      {
+        "name": "group: another group, another bucket",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_1",
+          "personalization": true,
+          "groups": {
+            "store": "store-9"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": true
+        }
+      },
+      {
+        "name": "group: no groups is the default, no exposure",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_1",
+          "personalization": true
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "group: a group of another kind is not the bucket",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_1",
+          "personalization": true,
+          "groups": {
+            "team": "s_9"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "group: an empty group id is no group",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_1",
+          "personalization": true,
+          "groups": {
+            "store": ""
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "group: no personalization consent is the default",
+        "flag": "inventory_v2",
+        "ctx": {
+          "subject": "u_1",
+          "personalization": false,
+          "groups": {
+            "store": "s_9"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: 3.10.0 is above 3.2.0 (numbers, not strings)",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.10.0"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: 3.1.9 is below 3.2.0",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.1.9"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: equal matches",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.2.0"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: leading v and missing parts",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "v3.2"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: a pre-release suffix is ignored",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.2.0-rc.1+b5"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: not a version never matches",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "abc"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: four parts never match",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.2.0.1"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: a number is not a version",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": 4
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_gte: a missing trait never matches",
+        "flag": "ver_gte",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {},
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_lt: 3.1.9 is below 3.2.0",
+        "flag": "ver_lt",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.1.9"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_lt: equal is not less",
+        "flag": "ver_lt",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.2"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_eq: 3.2 equals 3.2.0",
+        "flag": "ver_eq",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.2"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "semver_eq: 3.2.1 differs",
+        "flag": "ver_eq",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "app_version": "3.2.1"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after -30d: a trait dated yesterday matches",
+        "flag": "joined_recently",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "created_at": "2026-12-16T10:00:00Z"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after -30d: unix ms matches too",
+        "flag": "joined_recently",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "created_at": 1797415200000
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after -30d: older than 30 days does not",
+        "flag": "joined_recently",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "created_at": "2026-10-01T00:00:00Z"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after -30d: an unparseable time never matches",
+        "flag": "joined_recently",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "created_at": "yesterday"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after -30d: without ctx.now a relative value never matches",
+        "flag": "joined_recently",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "created_at": "2026-12-16T10:00:00Z"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "before +7d: expires inside the next week",
+        "flag": "expires_soon",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "expires": "2026-12-20T00:00:00Z"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "before +7d: expires later does not",
+        "flag": "expires_soon",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "expires": "2027-02-01T00:00:00Z"
+          },
+          "now": 1797501600000
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "before an absolute time",
+        "flag": "expires_before_date",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "expires": "2026-12-17T10:00:00Z"
+          }
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "before an absolute time: later does not match",
+        "flag": "expires_before_date",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "expires": "2026-12-19T00:00:00Z"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after an absolute time",
+        "flag": "from_the_future",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "expires": "2026-12-19T00:00:00Z"
+          }
+        },
+        "expect": {
+          "variant": "on",
+          "value": "on",
+          "exposure": false
+        }
+      },
+      {
+        "name": "after is strict: the same instant does not match",
+        "flag": "from_the_future",
+        "ctx": {
+          "subject": "u1",
+          "personalization": true,
+          "traits": {
+            "expires": "2026-12-18T10:00:00Z"
+          }
+        },
+        "expect": {
+          "variant": "control",
+          "value": "control",
+          "exposure": false
+        }
+      }
+    ]
+  }
 }

@@ -29,7 +29,7 @@
           "properties": {
             "eventId": { "type": "string", "description": "Regular expression every accepted event id matches." },
             "purpose": { "type": "string" },
-            "schemaVersion": { "type": "integer" }
+            "schemaVersion": { "type": ["integer", "null"], "description": "The `schemaVersion` every accepted event carries; null = absent unless the app pins one." }
           },
           "additionalProperties": false
         },
@@ -47,8 +47,8 @@
   "$defs": {
     "openSection": {
       "type": "object",
-      "description": "Cases of one SDK feature (lookalike, recommend, management, ingest, webhooks ...), run by each SDK's own tests.",
-      "required": ["cases"],
+      "description": "Cases of one SDK feature (lookalike, recommend, management, ingest, webhooks ...), run by each SDK's own tests. A section may instead hold named lists of cases (`visitorTokens`: `retry`, `reset`).",
+      "required": [],
       "properties": {
         "note": { "type": "string" },
         "cases": {
@@ -72,6 +72,7 @@
       "required": ["name", "steps", "expect"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "description": "Why the case exists; read by people, not by runners." },
         "requires": {
           "type": "array",
           "items": { "type": "string", "enum": ["timer", "actor"] },
@@ -151,6 +152,12 @@
         "sentCounts": { "type": "array", "items": { "type": "integer" }, "description": "Number of events in each accepted batch." },
         "actors": { "type": "object", "description": "Event name -> the `actor` the accepted event carried (null = none).", "additionalProperties": { "type": ["object", "null"] } },
         "batchSentAt": { "type": "boolean", "description": "Every accepted batch carries a batch-level `sentAt` (RFC 3339)." },
+        "wire": {
+          "type": "object",
+          "description": "Shape of the first accepted batch body: `defaults` lists keys its batch-level `defaults` must carry; `eventsOmit` lists keys none of its events may carry (they were hoisted).",
+          "properties": { "defaults": { "type": "array", "items": { "type": "string" } }, "eventsOmit": { "type": "array", "items": { "type": "string" } } },
+          "additionalProperties": false
+        },
         "sentAfterOccurredMs": { "type": "integer", "minimum": 0, "description": "Every accepted event's batch was sent at least this many ms after the event happened." },
         "sentGroupIds": { "type": "array", "items": { "type": "string" }, "description": "`groupId` of each accepted event, in order (events whose name starts with `$` are not counted)." },
         "path": { "type": "string", "description": "Path of the first accepted request; with a `?` it includes the query." },
