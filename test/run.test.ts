@@ -138,7 +138,7 @@ describe.skipIf(!python)("the Python example driver", () => {
       client: processDriver("python3 drivers/example.py"),
     });
     expect(r.results.filter((c) => c.status === "failed")).toEqual([]);
-    expect(r).toMatchObject({ passed: 9, skipped: 0 }); // 9 server cases since EV-20 (defaults) and the provenance rule
+    expect(r).toMatchObject({ passed: 10, skipped: 0 }); // 10 server cases since EV-20 (defaults), the provenance rule and the groupId case
   });
 });
 

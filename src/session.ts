@@ -21,6 +21,8 @@ export function processDriver(command: string, o: ProcessOptions = {}): Client {
   return (ctx) => {
     const child = spawn(command, {
       shell: true,
+      // Own process group on POSIX: the shell may not exec the driver, and killing only the shell leaves the driver holding the pipes.
+      detached: process.platform !== "win32",
       cwd: o.cwd ?? process.cwd(),
       stdio: ["pipe", "pipe", "pipe"],
       env: {
@@ -91,7 +93,14 @@ export function processDriver(command: string, o: ProcessOptions = {}): Client {
       close: () =>
         new Promise<void>((ok) => {
           if (exited) return ok();
-          const kill = setTimeout(() => child.kill("SIGKILL"), 2000);
+          const kill = setTimeout(() => {
+            try {
+              if (process.platform !== "win32" && child.pid) process.kill(-child.pid, "SIGKILL");
+              else child.kill("SIGKILL");
+            } catch {
+              child.kill("SIGKILL");
+            }
+          }, 2000);
           child.once("close", () => {
             clearTimeout(kill);
             ok();
