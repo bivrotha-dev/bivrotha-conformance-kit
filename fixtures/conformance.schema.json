@@ -75,8 +75,8 @@
         "note": { "type": "string", "description": "Why the case exists; read by people, not by runners." },
         "requires": {
           "type": "array",
-          "items": { "type": "string", "enum": ["timer", "actor"] },
-          "description": "Abilities the runner must have; a runner without one skips the case. `timer` = a fake clock for the `advance` step; `actor` = the `actor` option of `track`."
+          "items": { "type": "string", "enum": ["timer", "actor", "restart", "session", "background-flush"] },
+          "description": "Abilities the runner must have; a runner without one skips the case. `timer` = a fake clock for the `advance` step; `actor` = the `actor` option of `track`; `restart` = the runner can close the client and open a new one on the same storage; `session` = the SDK keeps a `context.sessionId`; `background-flush` = the runner can run the app's background task (`backgroundFlush`)."
         },
         "sdks": { "type": "array", "items": { "type": "string" }, "description": "Only these SDKs run the case." },
         "appId": { "type": ["string", "null"], "description": "App id the client is configured with (the appId section)." },
@@ -137,6 +137,16 @@
           "required": ["do", "ms"],
           "properties": { "do": { "const": "advance" }, "ms": { "type": "integer", "minimum": 0 } },
           "additionalProperties": false
+        },
+        { "type": "object", "required": ["do"], "properties": { "do": { "const": "reset" } }, "additionalProperties": false },
+        {
+          "type": "object",
+          "required": ["do", "consent"],
+          "properties": {
+            "do": { "const": "backgroundFlush" },
+            "consent": { "type": "array", "items": { "type": "string" }, "description": "The purposes the app holds when the background task runs." }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -150,6 +160,11 @@
           "description": "Event names of each batch the edge accepted (2xx), in order. Events whose name starts with `$` are not counted."
         },
         "sentCounts": { "type": "array", "items": { "type": "integer" }, "description": "Number of events in each accepted batch." },
+        "sessions": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } },
+          "description": "Groups of event names: every event of a group carries one context.sessionId and no two groups share one."
+        },
         "actors": { "type": "object", "description": "Event name -> the `actor` the accepted event carried (null = none).", "additionalProperties": { "type": ["object", "null"] } },
         "batchSentAt": { "type": "boolean", "description": "Every accepted batch carries a batch-level `sentAt` (RFC 3339)." },
         "wire": {

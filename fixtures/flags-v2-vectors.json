@@ -265,6 +265,46 @@
           "variant": "x"
         }
       ]
+    },
+    {
+      "enabled": true,
+      "default_variant": "control",
+      "key": "known_ops",
+      "rollout_pct": 0,
+      "variants": [
+        {
+          "key": "control",
+          "weight": 1
+        },
+        {
+          "key": "x",
+          "weight": 1
+        },
+        {
+          "key": "y",
+          "weight": 1
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "attr": "trait.plan",
+              "op": "known"
+            }
+          ],
+          "variant": "x"
+        },
+        {
+          "conditions": [
+            {
+              "attr": "trait.plan",
+              "op": "unknown"
+            }
+          ],
+          "variant": "y"
+        }
+      ]
     }
   ],
   "cases": [
@@ -980,6 +1020,70 @@
       "expect": {
         "variant": "control",
         "value": "control",
+        "exposure": false
+      }
+    },
+    {
+      "name": "known: a trait that is there",
+      "flag": "known_ops",
+      "ctx": {
+        "subject": "u1",
+        "personalization": true,
+        "traits": {
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "variant": "x",
+        "value": "x",
+        "exposure": false
+      }
+    },
+    {
+      "name": "known: a trait that is false still counts as known",
+      "flag": "known_ops",
+      "ctx": {
+        "subject": "u1",
+        "personalization": true,
+        "traits": {
+          "plan": false
+        }
+      },
+      "expect": {
+        "variant": "x",
+        "value": "x",
+        "exposure": false
+      }
+    },
+    {
+      "name": "unknown: a trait that is not there",
+      "flag": "known_ops",
+      "ctx": {
+        "subject": "u1",
+        "personalization": true,
+        "traits": {
+          "other": "pro"
+        }
+      },
+      "expect": {
+        "variant": "y",
+        "value": "y",
+        "exposure": false
+      }
+    },
+    {
+      "name": "unknown: a trait that is null",
+      "flag": "known_ops",
+      "ctx": {
+        "subject": "u1",
+        "personalization": true,
+        "traits": {
+          "plan": null
+        }
+      },
+      "expect": {
+        "variant": "y",
+        "value": "y",
         "exposure": false
       }
     }
