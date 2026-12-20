@@ -267,7 +267,8 @@ export interface StepOutcome {
 /** What every accepted event must look like (`mobile.invariants` of the fixture). */
 export interface Invariants {
   eventId: string;
-  schemaVersion: number;
+  /** null since EV-56: an event leaves the field off unless the app pins a major. */
+  schemaVersion: number | null;
 }
 
 const batchNames = (r: Recorded) =>
@@ -356,7 +357,7 @@ export function checkStepCase(c: StepCase, o: StepOutcome, inv?: Invariants): st
         if (String(ev.eventName).startsWith("$") || ev.eventName === "consent.revoke") continue;
         if (!new RegExp(inv.eventId).test(String(ev.eventId)))
           out.push(`eventId ${show(ev.eventId)} of ${show(ev.eventName)} is not a UUIDv7`);
-        if (ev.schemaVersion !== inv.schemaVersion)
+        if ((ev.schemaVersion ?? null) !== inv.schemaVersion)
           out.push(
             `schemaVersion of ${show(ev.eventName)} is ${show(ev.schemaVersion)}, expected ${inv.schemaVersion}`,
           );
@@ -375,7 +376,7 @@ const kindOf = (v: unknown): string =>
  */
 export function envelopeProblems(event: Record<string, unknown>, golden: unknown): string[] {
   const out: string[] = [];
-  for (const k of ["eventId", "eventName", "schemaVersion"])
+  for (const k of ["eventId", "eventName"]) // schemaVersion is optional since EV-56
     if (event[k] === undefined) out.push(`the event has no ${k}`);
   if (!isObj(golden)) return out;
   for (const [k, v] of Object.entries(golden))

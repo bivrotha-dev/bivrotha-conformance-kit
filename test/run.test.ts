@@ -47,20 +47,28 @@ function memoryClient(o: { ignoreConsent?: boolean } = {}): Client {
 
 describe("runConformance", () => {
   it("runs the browser section against an in-process client", async () => {
-    const seen: string[] = [];
-    const r = await runConformance({
-      section: "browser",
-      client: memoryClient(),
-      onCase: (c) => seen.push(c.name),
-    });
-    expect(r).toMatchObject({
-      section: "browser",
-      version: fx.conformance.version,
-      passed: 2,
-      failed: 0,
-      skipped: 0,
-    });
-    expect(seen).toHaveLength(2);
+    // the in-process client only does consent and sending; the cases for provenance, defaults,
+    // groupId (more since layer 2) and the timer cases need a real SDK, so it runs the two base ones
+    for (const name of [
+      "nothing sent or stored before consent is set",
+      "denied drops pre-consent events",
+    ]) {
+      const seen: string[] = [];
+      const r = await runConformance({
+        section: "browser",
+        client: memoryClient(),
+        case: name,
+        onCase: (c) => seen.push(c.name),
+      });
+      expect(r).toMatchObject({
+        section: "browser",
+        version: fx.conformance.version,
+        passed: 1,
+        failed: 0,
+        skipped: 0,
+      });
+      expect(seen).toEqual([name]);
+    }
   });
 
   it("fails a client that sends before consent, and shows the recorded request", async () => {
@@ -130,7 +138,7 @@ describe.skipIf(!python)("the Python example driver", () => {
       client: processDriver("python3 drivers/example.py"),
     });
     expect(r.results.filter((c) => c.status === "failed")).toEqual([]);
-    expect(r).toMatchObject({ passed: 7, skipped: 0 });
+    expect(r).toMatchObject({ passed: 9, skipped: 0 }); // 9 server cases since EV-20 (defaults) and the provenance rule
   });
 });
 
@@ -172,7 +180,7 @@ describe.skipIf(!python)("--live", () => {
       });
       expect(r.live).toBe(true);
       expect(r.results.filter((c) => c.status === "failed")).toEqual([]);
-      expect(r.skipped).toBe(2); // the two cases that script the edge's answers
+      expect(r.skipped).toBe(4); // the cases that script the edge's answers (two more since the request-id cases)
       expect(edge.gets.length).toBeGreaterThanOrEqual(3);
       expect(edge.gets.every((g) => g.startsWith("sandbox_prop:"))).toBe(true);
     } finally {
@@ -268,6 +276,6 @@ describe("command line", () => {
       "json",
     ]);
     expect(dead.code).toBe(1);
-    expect(JSON.parse(dead.out).failed).toBe(2);
+    expect(JSON.parse(dead.out).failed).toBe(5); // every browser case without the `timer` ability
   });
 });

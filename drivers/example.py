@@ -12,7 +12,8 @@ def uuid7():  # 48 bits of milliseconds, version 7, variant 10, random rest
 
 def event(name, props=None, subject=None, purpose="analytics"):
     return {"eventId": uuid7(), "eventName": name, "schemaVersion": 1, "subject": subject or {},
-            "attributes": props or {}, "purposes": ["PURPOSE_" + purpose.upper()]}
+            "attributes": props or {}, "purposes": ["PURPOSE_" + purpose.upper()],
+            "provenance": {"sdk": "bivrotha-example", "sdkVersion": "0.1.0"}}
 
 def post(path, body):  # 429 and 5xx are retried with the same Idempotency-Key; other errors are reported
     key, status = str(uuid.uuid4()), 0
