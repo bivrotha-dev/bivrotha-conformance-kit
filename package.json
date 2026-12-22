@@ -9,41 +9,64 @@
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
-  "engines": { "node": ">=20" },
-  "bin": { "bivrotha-conformance": "./bin/bivrotha-conformance.mjs" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "bivrotha-conformance": "./bin/bivrotha-conformance.mjs"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./fixtures/*": "./fixtures/*",
     "./drivers/*": "./drivers/*",
     "./package.json": "./package.json"
   },
-  "files": ["dist", "bin", "fixtures", "drivers", "CHANGELOG.md"],
+  "files": [
+    "dist",
+    "bin",
+    "fixtures",
+    "drivers",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "prebuild": "node scripts/build.mjs fixtures",
     "typecheck": "tsc --noEmit -p .",
     "lint": "biome ci .",
     "pretest": "node scripts/build.mjs fixtures",
     "test": "vitest run",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
-    "@bivrotha/node": "workspace:^",
-    "@bivrotha/sdk": "workspace:^"
+    "@bivrotha/node": "^0.5.0",
+    "@bivrotha/sdk": "^0.5.0"
   },
   "peerDependenciesMeta": {
-    "@bivrotha/node": { "optional": true },
-    "@bivrotha/sdk": { "optional": true }
+    "@bivrotha/node": {
+      "optional": true
+    },
+    "@bivrotha/sdk": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@bivrotha/node": "workspace:^",
-    "@bivrotha/sdk": "workspace:^",
-    "@biomejs/biome": "catalog:",
+    "@bivrotha/node": "github:bivrotha-dev/bivrotha-node#72f4f1614aa82fb108a7d2715e5c6b48a8e27b4d",
+    "@bivrotha/sdk": "github:bivrotha-dev/bivrotha-js#c080a689e859af9a473dcc3c99174ef6cdfba783",
+    "@biomejs/biome": "2.6.9",
     "@types/node": "^24.0.0",
-    "esbuild": "catalog:",
-    "happy-dom": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
-  "keywords": ["bivrotha", "conformance", "sdk", "test"]
+  "keywords": [
+    "bivrotha",
+    "conformance",
+    "sdk",
+    "test"
+  ]
 }
