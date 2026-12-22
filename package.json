@@ -1,6 +1,6 @@
 {
   "name": "@bivrotha/conformance",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "description": "Conformance kit for Bivrotha clients: versioned fixtures and a language-neutral runner that drives your client through a mock edge",
   "repository": {
     "type": "git",
