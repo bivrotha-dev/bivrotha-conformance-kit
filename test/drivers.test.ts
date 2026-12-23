@@ -35,7 +35,7 @@ async function driver(file: "node.mjs" | "js.mjs"): Promise<{ command: string; c
       JSON.stringify({
         name: `@bivrotha/${pkg}`,
         type: "module",
-        exports: { ".": "./dist/index.js" },
+        exports: { ".": "./dist/index.js", "./full.single": "./dist/index.js" },
       }),
     );
     await build({
