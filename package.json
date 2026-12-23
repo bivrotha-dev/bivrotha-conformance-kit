@@ -4,7 +4,7 @@
   "description": "Conformance kit for Bivrotha clients: versioned fixtures and a language-neutral runner that drives your client through a mock edge",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bivrotha-dev/bivrotha-conformance.git"
+    "url": "git+https://github.com/bivrotha-dev/bivrotha-conformance-kit.git"
   },
   "license": "Apache-2.0",
   "type": "module",
