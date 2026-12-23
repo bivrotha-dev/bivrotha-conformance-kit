@@ -21,7 +21,8 @@ for (const k of [
     configurable: true,
     writable: true,
   });
-const { createClient } = await import("@bivrotha/sdk");
+// by the browser-only subpath: under Node the root entry resolves to the server build, which sends nothing
+const { createClient } = await import("@bivrotha/sdk/full.single");
 
 let status = "unknown";
 const subs = new Set();
