@@ -2,6 +2,12 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/) (see STABILITY.md).
 
+## [Unreleased]
+
+### Removed
+
+- **Breaking:** the flag evaluation vectors (`flags-v2-vectors.json`), the flag sections of `conformance.json` and the `mobile.bucket` vectors. Bivrotha no longer serves feature flags; use Lucida or an OpenFeature provider.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

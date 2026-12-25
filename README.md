@@ -60,7 +60,7 @@ BIVROTHA_LIVE_PROPERTY=… BIVROTHA_LIVE_SECRET=… \
 
 `fixtures/conformance.json` has a `version`. A new case, or a case that gets stricter, bumps the minor version; a case that changes meaning, or a protocol step that is renamed or removed, bumps the major version. The npm package version is separate and follows the package's own changes. The same files are published as static files for runtimes that do not use npm:
 
-- `https://bivrotha.com/schemas/conformance/<version>/conformance.json` (and `conformance.schema.json`, `envelope.json`, `flags-v2-vectors.json`)
+- `https://bivrotha.com/schemas/conformance/<version>/conformance.json` (and `conformance.schema.json`, `envelope.json`)
 - `https://bivrotha.com/schemas/conformance/latest/…`, and as assets of each GitHub release of this package.
 
 `conformance.schema.json` is the JSON Schema of the file. The full protocol, a worked Python driver and how to run it in CI are in the [conformance guide](https://bivrotha.com/docs/sdk-conformance).

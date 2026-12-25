@@ -26,12 +26,7 @@ describe("fixtures", () => {
     () => {
       const version = (loadFixtures().conformance as unknown as { version: string }).version;
       for (const dir of [version, "latest"])
-        for (const f of [
-          "conformance.json",
-          "conformance.schema.json",
-          "envelope.json",
-          "flags-v2-vectors.json",
-        ])
+        for (const f of ["conformance.json", "conformance.schema.json", "envelope.json"])
           expect(readFileSync(join(app, dir, f), "utf8")).toBe(
             readFileSync(join(kit, "fixtures", f), "utf8"),
           );

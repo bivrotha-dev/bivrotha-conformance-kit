@@ -85,7 +85,7 @@ const sentAtOf = (r: Recorded): unknown =>
     : undefined;
 
 const accepted = (r: Recorded) => r.status >= 200 && r.status < 300;
-/** Requests that send data; the runner's GETs (remote config, flags) and preflights are not counted. */
+/** Requests that send data; the runner's GETs (remote config) and preflights are not counted. */
 export const sends = (rs: Recorded[]): Recorded[] =>
   rs.filter((r) => r.method !== "GET" && r.method !== "OPTIONS" && r.method !== "HEAD");
 

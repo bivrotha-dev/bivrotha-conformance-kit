@@ -17,7 +17,6 @@ export const FIXTURES = [
   ["sdk/conformance.json", "conformance.json"],
   ["sdk/conformance.schema.json", "conformance.schema.json"],
   ["proto/testdata/envelope.json", "envelope.json"],
-  ["sdk/flags-v2-vectors.json", "flags-v2-vectors.json"],
 ];
 
 export const inMonorepo = () => existsSync(join(repo, FIXTURES[0][0]));
