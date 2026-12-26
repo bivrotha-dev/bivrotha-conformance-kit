@@ -6,7 +6,7 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 
 ### Removed
 
-- **Breaking:** the flag evaluation vectors (`flags-v2-vectors.json`), the flag sections of `conformance.json` and the `mobile.bucket` vectors. Bivrotha no longer serves feature flags; use Lucida or an OpenFeature provider.
+- **Breaking:** the flag evaluation vectors (`flags-v2-vectors.json`), the flag sections of `conformance.json` and the `mobile.bucket` vectors. Bivrotha no longer serves feature flags; use an OpenFeature provider or another flag service.
 
 ## [0.5.0] - 2026-12-22
 
