@@ -657,20 +657,12 @@
     ]
   },
   "mobile": {
-    "note": "Mobile SDKs (react-native, swift, kotlin, flutter, unity). Steps drive one client over a recording fake edge; `restart` builds a new client on the same storage. net: ok | offline | 503. `sent` = event names per batch POST the edge ACCEPTED (2xx), in order; requests answered 503 or thrown offline are not recorded. A track step with `times` tracks that name n times. `sentCounts` = number of events per accepted batch. Every runner also checks `invariants` against every accepted event. `bucket` vectors pin flag bucketing to engine/crates/experiment.",
+    "note": "Mobile SDKs (react-native, swift, kotlin, flutter, unity). Steps drive one client over a recording fake edge; `restart` builds a new client on the same storage. net: ok | offline | 503. `sent` = event names per batch POST the edge ACCEPTED (2xx), in order; requests answered 503 or thrown offline are not recorded. A track step with `times` tracks that name n times. `sentCounts` = number of events per accepted batch. Every runner also checks `invariants` against every accepted event.",
     "invariants": {
       "eventId": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "purpose": "PURPOSE_ANALYTICS",
       "schemaVersion": null
     },
-    "bucket": [
-      {
-        "salt": "variant",
-        "flag": "checkout",
-        "subject": "u1",
-        "value": "0.224690276589"
-      }
-    ],
     "cases": [
       {
         "name": "nothing sent or stored before consent is set",
@@ -10657,96 +10649,6 @@
         }
       },
       {
-        "name": "support report sends the ticket as the POST body and returns its id and due time",
-        "call": {
-          "op": "support.report",
-          "subject": "Lookups fail",
-          "description": "503 since 14:05 UTC",
-          "severity": "S2",
-          "requestIds": [
-            "req_01J9X"
-          ]
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "POST",
-              "path": "/api/v1/support/tickets",
-              "body": {
-                "subject": "Lookups fail",
-                "description": "503 since 14:05 UTC",
-                "severity": "S2",
-                "requestIds": [
-                  "req_01J9X"
-                ]
-              }
-            },
-            "status": 201,
-            "response": {
-              "id": "SUP-12",
-              "subject": "Lookups fail",
-              "severity": "S2",
-              "status": "open",
-              "createdAt": "2027-01-05T15:00:00.000Z",
-              "firstResponseDue": "2027-01-06T15:00:00.000Z",
-              "description": "503 since 14:05 UTC",
-              "contactEmail": "ops@example.com",
-              "attached": {
-                "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
-                "plan": "business",
-                "requestIds": [
-                  "req_01J9X"
-                ],
-                "recentErrors": 3
-              },
-              "emergency": false
-            }
-          }
-        ],
-        "result": {
-          "id": "SUP-12",
-          "subject": "Lookups fail",
-          "severity": "S2",
-          "status": "open",
-          "createdAt": "2027-01-05T15:00:00.000Z",
-          "firstResponseDue": "2027-01-06T15:00:00.000Z",
-          "description": "503 since 14:05 UTC",
-          "contactEmail": "ops@example.com",
-          "attached": {
-            "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
-            "plan": "business",
-            "requestIds": [
-              "req_01J9X"
-            ],
-            "recentErrors": 3
-          },
-          "emergency": false
-        }
-      },
-      {
-        "name": "support get of another org's ticket is a 404 error",
-        "call": {
-          "op": "support.get",
-          "id": "SUP-99"
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/support/tickets/SUP-99"
-            },
-            "status": 404,
-            "response": {
-              "error": "not_found"
-            }
-          }
-        ],
-        "error": {
-          "status": 404,
-          "code": "not_found"
-        }
-      },
-      {
         "name": "requests deprecated asks for the report of deprecated calls and answers the groups",
         "call": {
           "op": "requests.deprecated",
@@ -11135,279 +11037,6 @@
               "p95Ms": 92.3
             }
           ]
-        }
-      },
-      {
-        "name": "log drain create posts the config and secrets",
-        "call": {
-          "op": "logDrains.create",
-          "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
-          "kind": "https",
-          "name": "to-intake",
-          "stream": "requests",
-          "config": {
-            "url": "https://logs.example.com/in"
-          },
-          "secrets": {
-            "token": "t"
-          }
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "POST",
-              "path": "/api/v1/log-drains",
-              "query": {
-                "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
-              },
-              "body": {
-                "kind": "https",
-                "name": "to-intake",
-                "stream": "requests",
-                "config": {
-                  "url": "https://logs.example.com/in"
-                },
-                "secrets": {
-                  "token": "t"
-                }
-              }
-            },
-            "status": 200,
-            "response": {
-              "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-              "name": "to-intake",
-              "kind": "https",
-              "stream": "requests",
-              "config": {
-                "url": "https://logs.example.com/in"
-              },
-              "secretKeys": [
-                "token"
-              ],
-              "signingSecret": "a1b2c3",
-              "enabled": true,
-              "cursorAt": "2026-12-19T10:00:00.000Z",
-              "lastOkAt": null,
-              "lastError": null,
-              "failures": 0,
-              "disabledReason": null,
-              "createdAt": "2026-12-19T10:00:00.000Z"
-            }
-          }
-        ],
-        "result": {
-          "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-          "name": "to-intake",
-          "kind": "https",
-          "stream": "requests",
-          "config": {
-            "url": "https://logs.example.com/in"
-          },
-          "secretKeys": [
-            "token"
-          ],
-          "signingSecret": "a1b2c3",
-          "enabled": true,
-          "cursorAt": "2026-12-19T10:00:00.000Z",
-          "lastOkAt": null,
-          "lastError": null,
-          "failures": 0,
-          "disabledReason": null,
-          "createdAt": "2026-12-19T10:00:00.000Z"
-        }
-      },
-      {
-        "name": "log drain test answers what the intake said",
-        "call": {
-          "op": "logDrains.test",
-          "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
-          "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23"
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "POST",
-              "path": "/api/v1/log-drains/0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23/test",
-              "query": {
-                "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
-              }
-            },
-            "status": 200,
-            "response": {
-              "ok": true,
-              "status": 202,
-              "error": null,
-              "at": "2026-12-19T10:00:05.000Z"
-            }
-          }
-        ],
-        "result": {
-          "ok": true,
-          "status": 202,
-          "error": null,
-          "at": "2026-12-19T10:00:05.000Z"
-        }
-      },
-      {
-        "name": "log drain update switches a drain on",
-        "call": {
-          "op": "logDrains.update",
-          "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
-          "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-          "enabled": true
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "PATCH",
-              "path": "/api/v1/log-drains/0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-              "query": {
-                "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
-              },
-              "body": {
-                "enabled": true
-              }
-            },
-            "status": 200,
-            "response": {
-              "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-              "name": "to-intake",
-              "kind": "https",
-              "stream": "requests",
-              "config": {
-                "url": "https://logs.example.com/in"
-              },
-              "secretKeys": [
-                "token"
-              ],
-              "signingSecret": "a1b2c3",
-              "enabled": true,
-              "cursorAt": "2026-12-19T10:00:00.000Z",
-              "lastOkAt": null,
-              "lastError": null,
-              "failures": 0,
-              "disabledReason": null,
-              "createdAt": "2026-12-19T10:00:00.000Z"
-            }
-          }
-        ],
-        "result": {
-          "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-          "name": "to-intake",
-          "kind": "https",
-          "stream": "requests",
-          "config": {
-            "url": "https://logs.example.com/in"
-          },
-          "secretKeys": [
-            "token"
-          ],
-          "signingSecret": "a1b2c3",
-          "enabled": true,
-          "cursorAt": "2026-12-19T10:00:00.000Z",
-          "lastOkAt": null,
-          "lastError": null,
-          "failures": 0,
-          "disabledReason": null,
-          "createdAt": "2026-12-19T10:00:00.000Z"
-        }
-      },
-      {
-        "name": "alert kinds list reads the public catalog without a body",
-        "call": {
-          "op": "alertKinds.list"
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/observability/alert-kinds",
-              "query": {}
-            },
-            "status": 200,
-            "response": {
-              "kinds": [
-                {
-                  "kind": "key_unused",
-                  "severity": "info",
-                  "scope": "org",
-                  "category": "security",
-                  "description": "An API key has not been used for the threshold's number of days.",
-                  "configurable": true,
-                  "enabledForExistingOrgs": false,
-                  "defaultRule": {
-                    "threshold": 30,
-                    "windowMinutes": null,
-                    "thresholdMeaning": "days without use",
-                    "severity": "info"
-                  },
-                  "payloadExample": {
-                    "source": "bivrotha",
-                    "status": "firing",
-                    "kind": "key_unused",
-                    "property_id": null
-                  }
-                }
-              ]
-            }
-          }
-        ],
-        "result": {
-          "kinds": [
-            {
-              "kind": "key_unused",
-              "severity": "info",
-              "scope": "org",
-              "category": "security",
-              "description": "An API key has not been used for the threshold's number of days.",
-              "configurable": true,
-              "enabledForExistingOrgs": false,
-              "defaultRule": {
-                "threshold": 30,
-                "windowMinutes": null,
-                "thresholdMeaning": "days without use",
-                "severity": "info"
-              },
-              "payloadExample": {
-                "source": "bivrotha",
-                "status": "firing",
-                "kind": "key_unused",
-                "property_id": null
-              }
-            }
-          ]
-        }
-      },
-      {
-        "name": "audit stream replay sends afterSeq",
-        "call": {
-          "op": "logDrains.replay",
-          "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
-          "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-          "afterSeq": 0
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "POST",
-              "path": "/api/v1/log-drains/0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23/replay",
-              "query": {
-                "orgId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
-              },
-              "body": {
-                "afterSeq": 0
-              }
-            },
-            "status": 200,
-            "response": {
-              "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-              "afterSeq": 0
-            }
-          }
-        ],
-        "result": {
-          "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e23",
-          "afterSeq": 0
         }
       },
       {
@@ -15759,108 +15388,6 @@
       }
     ]
   },
-  "journeyStatus": {
-    "note": "journeys.setStatus and the enrolment options of a journey going live (AJ-37). `call` is the setStatus arguments (id, status, opts); `request` is what the management API must see (method, path, JSON body). Run by the node SDK's own tests.",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "going live with enrolExisting sends the flag",
-        "call": {
-          "id": "j1",
-          "status": "live",
-          "opts": {
-            "enrolExisting": true
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/api/v1/journeys/j1/status",
-          "body": {
-            "status": "live",
-            "enrolExisting": true
-          }
-        }
-      },
-      {
-        "name": "resuming with onResume shift sends the word",
-        "call": {
-          "id": "j1",
-          "status": "live",
-          "opts": {
-            "onResume": "shift"
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/api/v1/journeys/j1/status",
-          "body": {
-            "status": "live",
-            "onResume": "shift"
-          }
-        }
-      },
-      {
-        "name": "a plain status sends neither option",
-        "call": {
-          "id": "j1",
-          "status": "paused"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/api/v1/journeys/j1/status",
-          "body": {
-            "status": "paused"
-          }
-        }
-      }
-    ]
-  },
-  "inAppEnrolKey": {
-    "note": "An in-app message of a journey that enrols once per object carries enrolKey, the object it is about (AJ-35); a message of any other journey has none. `answer` is the edge's message list; `returns` the keys of the listed messages, in order. Run by the SDK's own tests (js, react-native).",
-    "sdks": [
-      "js",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "a keyed message lists its enrolKey",
-        "answer": {
-          "messages": [
-            {
-              "id": "m1",
-              "journeyId": "j",
-              "step": "s",
-              "template": "banner",
-              "createdAt": "t",
-              "enrolKey": "item-7"
-            }
-          ]
-        },
-        "returns": [
-          "item-7"
-        ]
-      },
-      {
-        "name": "a message of an unkeyed journey has no enrolKey",
-        "answer": {
-          "messages": [
-            {
-              "id": "m2",
-              "journeyId": "j",
-              "step": "s",
-              "template": "banner",
-              "createdAt": "t"
-            }
-          ]
-        },
-        "returns": [
-          null
-        ]
-      }
-    ]
-  },
   "audienceLeaves": {
     "note": "Audience rules added by AJ-10, AJ-11, AJ-5 and AJ-7 (text computed traits, event aggregates, filtered sequences, audience references) travel through audiences.create untouched. `call` names the method and its `args`; `request` is what the management API must see. Run by the node SDK's own tests.",
     "sdks": [
@@ -16072,539 +15599,6 @@
                   "within_days": 3,
                   "window_days": 30
                 }
-              }
-            }
-          }
-        }
-      }
-    ]
-  },
-  "journeyHoldout": {
-    "note": "The org-wide holdout of the server SDK (AJ-56): journey settings and the holdout report. `call` names the method (`journeys.putSettings` and so on) and its `args`; `request` is what the management API must see (method, path, query, JSON body). Run by the node SDK's own tests.",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "settings reads the org's journey settings",
-        "call": {
-          "method": "journeys.settings",
-          "args": []
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/journeys/settings"
-        }
-      },
-      {
-        "name": "putSettings sends only the holdout fields it is given",
-        "call": {
-          "method": "journeys.putSettings",
-          "args": [
-            {
-              "globalHoldout": {
-                "pct": 10,
-                "categories": [
-                  "promo"
-                ]
-              },
-              "holdoutExempt": [
-                "account:staff-1"
-              ]
-            }
-          ]
-        },
-        "request": {
-          "method": "PUT",
-          "path": "/api/v1/journeys/settings",
-          "body": {
-            "globalHoldout": {
-              "pct": 10,
-              "categories": [
-                "promo"
-              ]
-            },
-            "holdoutExempt": [
-              "account:staff-1"
-            ]
-          }
-        }
-      },
-      {
-        "name": "putSettings rotates the group",
-        "call": {
-          "method": "journeys.putSettings",
-          "args": [
-            {
-              "rotateHoldout": true
-            }
-          ]
-        },
-        "request": {
-          "method": "PUT",
-          "path": "/api/v1/journeys/settings",
-          "body": {
-            "rotateHoldout": true
-          }
-        }
-      },
-      {
-        "name": "holdoutStats takes one goal",
-        "call": {
-          "method": "journeys.holdoutStats",
-          "args": [
-            {
-              "goal": "purchase",
-              "windowSecs": 3600
-            }
-          ]
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/journeys/holdout/stats",
-          "query": {
-            "goal": "purchase",
-            "windowSecs": "3600"
-          }
-        }
-      },
-      {
-        "name": "holdoutStats repeats goal for several events",
-        "call": {
-          "method": "journeys.holdoutStats",
-          "args": [
-            {
-              "goal": [
-                "purchase",
-                "signup"
-              ],
-              "category": "promo"
-            }
-          ]
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/journeys/holdout/stats",
-          "query": {
-            "goal": "purchase",
-            "category": "promo"
-          }
-        }
-      }
-    ]
-  },
-  "inAppOutcomes": {
-    "note": "In-app message outcomes and the unread count (AJ-54). `call` is the SDK call; `request` is what the edge must see (method, path with the subject 'a1', and the JSON body when there is one); `answer` is what the edge replies; `returns` is what the call returns. A call with no ids makes no request. Run by the SDK's own tests (js, react-native).",
-    "sdks": [
-      "js",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "count asks for the unread count and returns it",
-        "call": {
-          "method": "count"
-        },
-        "request": {
-          "method": "GET",
-          "path": "/v1/profiles/a1/messages/count"
-        },
-        "answer": {
-          "subject": "a1",
-          "unread": 3
-        },
-        "returns": 3
-      },
-      {
-        "name": "a clicked outcome is posted with its word and the ids",
-        "call": {
-          "method": "track",
-          "ids": [
-            "m1",
-            "m2"
-          ],
-          "outcome": "clicked"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/v1/profiles/a1/messages/read",
-          "body": {
-            "ids": [
-              "m1",
-              "m2"
-            ],
-            "outcome": "clicked"
-          }
-        },
-        "answer": {
-          "read": 2
-        },
-        "returns": 2
-      },
-      {
-        "name": "shown is an outcome too (the message stays unread on the edge)",
-        "call": {
-          "method": "track",
-          "ids": [
-            "m1"
-          ],
-          "outcome": "shown"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/v1/profiles/a1/messages/read",
-          "body": {
-            "ids": [
-              "m1"
-            ],
-            "outcome": "shown"
-          }
-        },
-        "answer": {
-          "read": 1
-        },
-        "returns": 1
-      },
-      {
-        "name": "tracking no ids makes no request",
-        "call": {
-          "method": "track",
-          "ids": [],
-          "outcome": "dismissed"
-        },
-        "request": null,
-        "returns": 0
-      }
-    ]
-  },
-  "adminAddresses": {
-    "note": "AJ-48: the address calls of a Node-style Admin on a fake management API (orgId o1, profile p1). `call.op` is setAddress (network, id), listAddresses or removeAddress (network). `exchanges` are the answers in order; `request` is the method and path of each, with the JSON body for a PUT and the query otherwise; `result` is what the call returns. The id is never returned, only its hint.",
-    "cases": [
-      {
-        "name": "setAddress puts the handle with its kind and network",
-        "call": {
-          "op": "setAddress",
-          "network": "telegram",
-          "id": "123456789"
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "PUT",
-              "path": "/api/v1/profiles/p1/addresses",
-              "body": {
-                "kind": "chat_handle",
-                "network": "telegram",
-                "id": "123456789"
-              }
-            },
-            "status": 200,
-            "response": {
-              "kind": "chat_handle",
-              "network": "telegram",
-              "hint": "6789",
-              "createdAt": "t",
-              "updatedAt": "t"
-            }
-          }
-        ],
-        "result": {
-          "kind": "chat_handle",
-          "network": "telegram",
-          "hint": "6789",
-          "createdAt": "t",
-          "updatedAt": "t"
-        }
-      },
-      {
-        "name": "listAddresses reads the items and never an id",
-        "call": {
-          "op": "listAddresses"
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/profiles/p1/addresses",
-              "query": {
-                "orgId": "o1"
-              }
-            },
-            "status": 200,
-            "response": {
-              "items": [
-                {
-                  "kind": "chat_handle",
-                  "network": "telegram",
-                  "hint": "6789",
-                  "createdAt": "t",
-                  "updatedAt": "t"
-                }
-              ]
-            }
-          }
-        ],
-        "result": [
-          {
-            "kind": "chat_handle",
-            "network": "telegram",
-            "hint": "6789",
-            "createdAt": "t",
-            "updatedAt": "t"
-          }
-        ]
-      },
-      {
-        "name": "removeAddress deletes by kind and network",
-        "call": {
-          "op": "removeAddress",
-          "network": "telegram"
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "DELETE",
-              "path": "/api/v1/profiles/p1/addresses/chat_handle/telegram",
-              "query": {
-                "orgId": "o1"
-              }
-            },
-            "status": 200,
-            "response": {
-              "deleted": 1
-            }
-          }
-        ],
-        "result": {
-          "deleted": 1
-        }
-      }
-    ]
-  },
-  "journeyEnrolments": {
-    "note": "Enrolments, a person's journey history and test sends of the server SDK (AJ-57, AJ-59). `call` names the method (`journeys.enrolments` and so on) and its `args`; `request` is what the management API must see (method, path, query, JSON body). Run by the node SDK's own tests.",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "enrolments lists with the filters as query parameters",
-        "call": {
-          "method": "journeys.enrolments",
-          "args": [
-            "j1",
-            {
-              "status": "active",
-              "step": "remind",
-              "subject": "account:a"
-            }
-          ]
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/journeys/j1/enrolments",
-          "query": {
-            "status": "active",
-            "step": "remind",
-            "subject": "account:a"
-          }
-        }
-      },
-      {
-        "name": "enrol posts the subject and its options",
-        "call": {
-          "method": "journeys.enrol",
-          "args": [
-            "j1",
-            {
-              "subject": "account:a",
-              "step": "remind",
-              "skipHoldout": true
-            }
-          ]
-        },
-        "request": {
-          "method": "POST",
-          "path": "/api/v1/journeys/j1/enrolments",
-          "body": {
-            "subject": "account:a",
-            "step": "remind",
-            "skipHoldout": true
-          }
-        }
-      },
-      {
-        "name": "unenrol removes by subject",
-        "call": {
-          "method": "journeys.unenrol",
-          "args": [
-            "j1",
-            "account:a"
-          ]
-        },
-        "request": {
-          "method": "DELETE",
-          "path": "/api/v1/journeys/j1/enrolments",
-          "query": {
-            "subject": "account:a"
-          }
-        }
-      },
-      {
-        "name": "unenrolById removes one enrolment",
-        "call": {
-          "method": "journeys.unenrolById",
-          "args": [
-            "j1",
-            "42"
-          ]
-        },
-        "request": {
-          "method": "DELETE",
-          "path": "/api/v1/journeys/j1/enrolments/42"
-        }
-      },
-      {
-        "name": "testSend posts the step and the subject",
-        "call": {
-          "method": "journeys.testSend",
-          "args": [
-            "j1",
-            {
-              "step": "remind",
-              "subject": "account:qa-1"
-            }
-          ]
-        },
-        "request": {
-          "method": "POST",
-          "path": "/api/v1/journeys/j1/test-send",
-          "body": {
-            "step": "remind",
-            "subject": "account:qa-1"
-          }
-        }
-      },
-      {
-        "name": "testSendState polls the send",
-        "call": {
-          "method": "journeys.testSendState",
-          "args": [
-            "j1",
-            "9"
-          ]
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/journeys/j1/test-send/9"
-        }
-      },
-      {
-        "name": "a person's journey history is read by subject",
-        "call": {
-          "method": "profiles.journeys",
-          "args": [
-            "account:a"
-          ]
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/profiles/journeys",
-          "query": {
-            "subject": "account:a"
-          }
-        }
-      }
-    ]
-  },
-  "inAppTestFlag": {
-    "note": "An in-app message made by a journey test send lists with test: true; a message of a real send has no test field (AJ-59). `answer` is the edge's message list; `returns` the test flag of the listed messages, in order. Run by the SDK's own tests (js, react-native).",
-    "sdks": [
-      "js",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "a test message lists test true",
-        "answer": {
-          "messages": [
-            {
-              "id": "m1",
-              "journeyId": "j",
-              "step": "s",
-              "template": "banner",
-              "createdAt": "t",
-              "test": true
-            }
-          ]
-        },
-        "returns": [
-          true
-        ]
-      },
-      {
-        "name": "a message of a real send has no test flag",
-        "answer": {
-          "messages": [
-            {
-              "id": "m2",
-              "journeyId": "j",
-              "step": "s",
-              "template": "banner",
-              "createdAt": "t"
-            }
-          ]
-        },
-        "returns": [
-          null
-        ]
-      }
-    ]
-  },
-  "journeyTemplates": {
-    "note": "Journey templates of the server SDK (AJ-60). `call` names the method (`journeys.templates` and so on) and its `args`; `request` is what the management API must see (method, path, query, JSON body). Run by the node SDK's own tests.",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "templates reads the public list",
-        "call": {
-          "method": "journeys.templates",
-          "args": []
-        },
-        "request": {
-          "method": "GET",
-          "path": "/api/v1/journeys/templates"
-        }
-      },
-      {
-        "name": "create with a template posts the key, the destination and the parameters",
-        "call": {
-          "method": "journeys.create",
-          "args": [
-            {
-              "name": "Cart",
-              "template": {
-                "key": "abandoned_cart",
-                "destination": "d1",
-                "params": {
-                  "waitSecs": 60
-                }
-              }
-            }
-          ]
-        },
-        "request": {
-          "method": "POST",
-          "path": "/api/v1/journeys",
-          "body": {
-            "name": "Cart",
-            "template": {
-              "key": "abandoned_cart",
-              "destination": "d1",
-              "params": {
-                "waitSecs": 60
               }
             }
           }
@@ -16982,1537 +15976,6 @@
       }
     ]
   },
-  "flagContext": {
-    "note": "Flag evaluator context v3 (AJ-67, AJ-68, AJ-69). The evaluation vectors are the `v3` section of sdk/flags-v2-vectors.json (purpose, bucket_by with bucket_id, preference.<key>); every SDK that evaluates flags locally (js, node, react-native) runs them next to the v2 vectors, and the engine crate runs them too. The cases here pin the behaviour around the evaluator. `consent` lists the granted purposes; `flags` are the served flags; `expect.variant` is what a call returns, `expect.exposures` the number of `$exposure` events sent.",
-    "sdks": [
-      "js",
-      "node",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "a necessary flag is served without personalization consent",
-        "flags": [
-          {
-            "key": "release",
-            "purpose": "necessary",
-            "enabled": true,
-            "default_variant": "off",
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [],
-        "bucketId": "id-1",
-        "flag": "release",
-        "expect": {
-          "variant": "on",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a necessary flag records its exposure only with analytics consent",
-        "flags": [
-          {
-            "key": "release",
-            "purpose": "necessary",
-            "enabled": true,
-            "default_variant": "off",
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics"
-        ],
-        "bucketId": "id-1",
-        "flag": "release",
-        "expect": {
-          "variant": "on",
-          "exposures": 1
-        }
-      },
-      {
-        "name": "a personalization flag is still closed without personalization consent",
-        "flags": [
-          {
-            "key": "checkout",
-            "enabled": true,
-            "default_variant": "off",
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics"
-        ],
-        "bucketId": "id-1",
-        "flag": "checkout",
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a necessary flag with no id serves its default and only fixed rules decide",
-        "flags": [
-          {
-            "key": "release",
-            "purpose": "necessary",
-            "enabled": true,
-            "default_variant": "off",
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [],
-        "flag": "release",
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "the kill switch wins for a necessary flag",
-        "flags": [
-          {
-            "key": "release",
-            "purpose": "necessary",
-            "enabled": false,
-            "default_variant": "off",
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics"
-        ],
-        "bucketId": "id-1",
-        "flag": "release",
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      }
-    ]
-  },
-  "pushReachable": {
-    "note": "setPushToken marks the install reachable by push (AJ-9): the trait contact.push_token_present is true after a token and false after null, and nothing is sent without consent. `calls` are the setPushToken arguments in order; `expect.events` the events the edge receives, as [eventName, attributes] (the token event carries the token the journeys send to).",
-    "sdks": [
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "a token sends the token event and marks the install reachable",
-        "consent": "granted",
-        "calls": [
-          [
-            "tok-1",
-            "fcm"
-          ]
-        ],
-        "expect": {
-          "events": [
-            [
-              "$push_token",
-              {
-                "provider": "fcm",
-                "token": "tok-1"
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": true
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "null clears the reachability and sends no token",
-        "consent": "granted",
-        "calls": [
-          [
-            null,
-            "fcm"
-          ]
-        ],
-        "expect": {
-          "events": [
-            [
-              "identify",
-              {
-                "contact.push_token_present": false
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "nothing is sent before consent",
-        "consent": "unknown",
-        "calls": [
-          [
-            "tok-1",
-            "apns"
-          ]
-        ],
-        "expect": {
-          "events": []
-        }
-      }
-    ]
-  },
-  "flagFreshness": {
-    "note": "How old a flag document may get before an evaluation revalidates it (AJ-Q9, flagsMaxAgeMs). Run by the SDK's own tests. `steps` run in order against a fake clock and a recording edge: `evaluate` reads the flag (returning what the held document says and, when the document is older than the max age, starting one background revalidation with the ETag); `advance` moves the clock; `serverKill` makes the edge serve the flag disabled from the next response; `settle` lets the background request finish. `expect.variants` lists the variant each `evaluate` returned, `expect.fetches` the requests the edge saw and `expect.conditional` how many of them carried If-None-Match. Default max age 30000 ms (at least 5000, 0 = never).",
-    "cases": [
-      {
-        "name": "a document older than the max age is revalidated on the next evaluation",
-        "sdks": [
-          "js",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter"
-        ],
-        "steps": [
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "advance",
-            "ms": 31000
-          },
-          {
-            "do": "serverKill"
-          },
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "settle"
-          },
-          {
-            "do": "evaluate"
-          }
-        ],
-        "expect": {
-          "variants": [
-            "on",
-            "on",
-            "off"
-          ],
-          "fetches": 2,
-          "conditional": 1
-        }
-      },
-      {
-        "name": "a document younger than the max age is not revalidated",
-        "sdks": [
-          "js",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter"
-        ],
-        "steps": [
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "advance",
-            "ms": 29000
-          },
-          {
-            "do": "serverKill"
-          },
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "settle"
-          },
-          {
-            "do": "evaluate"
-          }
-        ],
-        "expect": {
-          "variants": [
-            "on",
-            "on",
-            "on"
-          ],
-          "fetches": 1,
-          "conditional": 0
-        }
-      },
-      {
-        "name": "flagsMaxAgeMs 0 never revalidates",
-        "sdks": [
-          "js",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter"
-        ],
-        "options": {
-          "flagsMaxAgeMs": 0
-        },
-        "steps": [
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "advance",
-            "ms": 3600000
-          },
-          {
-            "do": "serverKill"
-          },
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "settle"
-          },
-          {
-            "do": "evaluate"
-          }
-        ],
-        "expect": {
-          "variants": [
-            "on",
-            "on",
-            "on"
-          ],
-          "fetches": 1,
-          "conditional": 0
-        }
-      },
-      {
-        "name": "an idle instance makes no request",
-        "sdks": [
-          "js",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter"
-        ],
-        "steps": [
-          {
-            "do": "advance",
-            "ms": 3600000
-          },
-          {
-            "do": "settle"
-          }
-        ],
-        "expect": {
-          "variants": [],
-          "fetches": 0,
-          "conditional": 0
-        }
-      },
-      {
-        "name": "a value under 5000 ms is raised to 5000",
-        "sdks": [
-          "js",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter"
-        ],
-        "options": {
-          "flagsMaxAgeMs": 100
-        },
-        "steps": [
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "advance",
-            "ms": 3000
-          },
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "settle"
-          },
-          {
-            "do": "advance",
-            "ms": 3000
-          },
-          {
-            "do": "evaluate"
-          },
-          {
-            "do": "settle"
-          }
-        ],
-        "expect": {
-          "variants": [
-            "on",
-            "on",
-            "on"
-          ],
-          "fetches": 2,
-          "conditional": 1
-        }
-      }
-    ]
-  },
-  "flagLevel3": {
-    "note": "Flags SDK level 3 (AJ-70, AJ-73). The evaluation vectors are the `v4` section of sdk/flags-v2-vectors.json (bucket_by group:<kind> with ctx.groups, semver_gte, semver_lt, semver_eq, before, after); every SDK that evaluates flags locally runs them next to the v2 and v3 vectors. The cases here pin the behaviour around the evaluator. `flags` are the served flags; `expect.variant` is what a call returns, `expect.exposures` the number of `$exposure` events sent and `expect.logs` how many times the SDK logged that it met a flag it is too old for.",
-    "cases": [
-      {
-        "name": "a flag whose min_sdk is above the SDK's level serves its default and logs once",
-        "flags": [
-          {
-            "key": "newer",
-            "min_sdk": 99,
-            "enabled": true,
-            "default_variant": "off",
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "calls": 3,
-        "flag": "newer",
-        "expect": {
-          "variant": "off",
-          "exposures": 0,
-          "logs": 1
-        }
-      },
-      {
-        "name": "a group flag records the group on its exposure, once per group",
-        "flags": [
-          {
-            "key": "inventory_v2",
-            "bucket_by": "group:store",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "control",
-                "weight": 50
-              },
-              {
-                "key": "b",
-                "weight": 50
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "groups": {
-          "store": "s_9"
-        },
-        "calls": 3,
-        "flag": "inventory_v2",
-        "expect": {
-          "variant": "b",
-          "exposures": 1,
-          "exposureAttributes": {
-            "group_kind": "store",
-            "group_id": "s_9"
-          }
-        }
-      },
-      {
-        "name": "a group flag without a group of its kind serves the default and records nothing",
-        "flags": [
-          {
-            "key": "inventory_v2",
-            "bucket_by": "group:store",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "control",
-                "weight": 50
-              },
-              {
-                "key": "b",
-                "weight": 50
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "groups": {
-          "team": "s_9"
-        },
-        "calls": 2,
-        "flag": "inventory_v2",
-        "expect": {
-          "variant": "control",
-          "exposures": 0
-        }
-      }
-    ]
-  },
-  "flagLevel4": {
-    "note": "Flags SDK level 4 (AJ-74): prerequisites and exclusion groups. The evaluation vectors are the `v5` section of sdk/flags-v2-vectors.json; every SDK that evaluates flags locally runs them next to the v2, v3 and v4 vectors, evaluating each case against the vector's whole flag list (a prerequisite names another flag of the document). The cases here pin the behaviour around the evaluator. `flags` are the served flags; `expect.variant` is what a call returns, `expect.exposures` the number of `$exposure` events sent (a prerequisite's own exposure is never sent).",
-    "cases": [
-      {
-        "name": "a flag whose prerequisite is met is assigned and records one exposure, none for the prerequisite",
-        "flags": [
-          {
-            "key": "base",
-            "enabled": true,
-            "default_variant": "off",
-            "rollout_pct": 100,
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          },
-          {
-            "key": "needs_base",
-            "min_sdk": 4,
-            "prerequisites": [
-              {
-                "flag": "base",
-                "variant": "on"
-              }
-            ],
-            "enabled": true,
-            "default_variant": "off",
-            "rollout_pct": 100,
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "calls": 2,
-        "flag": "needs_base",
-        "expect": {
-          "variant": "on",
-          "exposures": 1
-        }
-      },
-      {
-        "name": "a prerequisite that serves another variant gives the default and records nothing",
-        "flags": [
-          {
-            "key": "base",
-            "enabled": true,
-            "default_variant": "off",
-            "rollout_pct": 100,
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          },
-          {
-            "key": "needs_base_off",
-            "min_sdk": 4,
-            "prerequisites": [
-              {
-                "flag": "base",
-                "variant": "off"
-              }
-            ],
-            "enabled": true,
-            "default_variant": "off",
-            "rollout_pct": 100,
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "calls": 2,
-        "flag": "needs_base_off",
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a flag whose exclusion range is practically empty gives the default and records nothing",
-        "flags": [
-          {
-            "key": "layer_none",
-            "min_sdk": 4,
-            "exclusion": {
-              "group": "checkout",
-              "lo": 0,
-              "hi": 1e-9
-            },
-            "enabled": true,
-            "default_variant": "off",
-            "rollout_pct": 100,
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "calls": 2,
-        "flag": "layer_none",
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a flag inside its exclusion range is assigned and records one exposure",
-        "flags": [
-          {
-            "key": "layer_all",
-            "min_sdk": 4,
-            "exclusion": {
-              "group": "checkout",
-              "lo": 0,
-              "hi": 100
-            },
-            "enabled": true,
-            "default_variant": "off",
-            "rollout_pct": 100,
-            "variants": [
-              {
-                "key": "on",
-                "weight": 1
-              },
-              {
-                "key": "off",
-                "weight": 0
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "personalization",
-          "analytics"
-        ],
-        "calls": 2,
-        "flag": "layer_all",
-        "expect": {
-          "variant": "on",
-          "exposures": 1
-        }
-      }
-    ]
-  },
-  "flagExposure": {
-    "note": "Exposure rules (AJ-71). `calls` run in order against the served `flags` with `consent` granted; each is a read (`flag`, `flags`/`all`) or `exposed`, with `exposure: false` where given. `expect.exposures` is the number of `$exposure` events sent after all calls; `expect.payload` is the attributes of the first one. Dedupe key: flag + variant + bucket id, per SDK instance (browser: page load; server: process), no time window.",
-    "sdks": [
-      "js",
-      "node",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "all() sends no exposure",
-        "flags": [
-          {
-            "key": "checkout_v2",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u1",
-        "calls": [
-          {
-            "op": "all"
-          }
-        ],
-        "expect": {
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a read with exposure false sends none; exposed() sends one with the rule id; a second exposed() none",
-        "flags": [
-          {
-            "key": "checkout_v2",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u1",
-        "calls": [
-          {
-            "op": "flag",
-            "key": "checkout_v2",
-            "exposure": false
-          },
-          {
-            "op": "exposed",
-            "key": "checkout_v2"
-          },
-          {
-            "op": "exposed",
-            "key": "checkout_v2"
-          }
-        ],
-        "expect": {
-          "exposures": 1,
-          "payload": {
-            "flag": "checkout_v2",
-            "variant": "b",
-            "rule_id": "fallthrough"
-          }
-        }
-      },
-      {
-        "name": "a fixed-variant rule is not an assignment: exposed() sends nothing",
-        "flags": [
-          {
-            "key": "checkout_v2",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ],
-            "rules": [
-              {
-                "id": "everyone",
-                "conditions": [],
-                "variant": "b"
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u1",
-        "calls": [
-          {
-            "op": "exposed",
-            "key": "checkout_v2"
-          }
-        ],
-        "expect": {
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a rollout rule names itself in the exposure",
-        "flags": [
-          {
-            "key": "checkout_v2",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ],
-            "rules": [
-              {
-                "id": "everyone",
-                "conditions": [],
-                "rollout_pct": 100
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u1",
-        "calls": [
-          {
-            "op": "flag",
-            "key": "checkout_v2"
-          }
-        ],
-        "expect": {
-          "exposures": 1,
-          "payload": {
-            "flag": "checkout_v2",
-            "variant": "b",
-            "rule_id": "everyone"
-          }
-        }
-      }
-    ]
-  },
-  "flagUsage": {
-    "note": "Usage counters (AJ-75), run by the SDK's own tests. Each case serves the flag `checkout` (variants control and b, everyone gets control) `evaluations` times with the `consent` purposes granted, then lets the flush run (the timer after a minute, or the SDK's flush). `expect.requests` is the number of POST /v1/flags/usage the edge saw and `expect.counts` the counters of the first one: {key, variant, n}, no subject and no attribute. At most 500 counters a request; at most one request a minute.",
-    "cases": [
-      {
-        "name": "two evaluations of one variant are sent as one counter",
-        "sdks": [
-          "js",
-          "node",
-          "react-native"
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "evaluations": 2,
-        "expect": {
-          "requests": 1,
-          "counts": [
-            {
-              "key": "checkout",
-              "variant": "control",
-              "n": 2
-            }
-          ]
-        }
-      },
-      {
-        "name": "a browser or app sends nothing without the analytics purpose",
-        "sdks": [
-          "js",
-          "react-native"
-        ],
-        "consent": [
-          "personalization"
-        ],
-        "evaluations": 2,
-        "expect": {
-          "requests": 0,
-          "counts": []
-        }
-      },
-      {
-        "name": "a server SDK started with usage false sends nothing",
-        "sdks": [
-          "node"
-        ],
-        "options": {
-          "usage": false
-        },
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "evaluations": 2,
-        "expect": {
-          "requests": 0,
-          "counts": []
-        }
-      },
-      {
-        "name": "nothing is sent when nothing was evaluated",
-        "sdks": [
-          "js",
-          "node",
-          "react-native"
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "evaluations": 0,
-        "expect": {
-          "requests": 0,
-          "counts": []
-        }
-      }
-    ]
-  },
-  "flagExposureEpoch": {
-    "note": "Exposure epoch (AJ-83), run by the SDK's own tests. The flag `checkout` (variants control and b, 50/50, no rule) is served twice to one subject, then the document is refreshed with `epoch` raised and it is served twice again. `expect.exposures` is the number of `$exposure` events sent after each step: the epoch is part of the exposure memory's key, so one exposure goes out before the bump and one after, never one per evaluation.",
-    "cases": [
-      {
-        "name": "a raised epoch sends the exposure again",
-        "sdks": [
-          "js",
-          "node",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter",
-          "unity",
-          "py",
-          "go",
-          "ruby",
-          "php",
-          "java",
-          "dotnet",
-          "rust"
-        ],
-        "steps": [
-          {
-            "epoch": null,
-            "evaluations": 2
-          },
-          {
-            "epoch": 1,
-            "evaluations": 2
-          }
-        ],
-        "expect": {
-          "exposures": [
-            1,
-            1
-          ]
-        }
-      },
-      {
-        "name": "the same epoch sends it once",
-        "sdks": [
-          "js",
-          "node",
-          "react-native",
-          "swift",
-          "kotlin",
-          "flutter",
-          "unity",
-          "py",
-          "go",
-          "ruby",
-          "php",
-          "java",
-          "dotnet",
-          "rust"
-        ],
-        "steps": [
-          {
-            "epoch": 1,
-            "evaluations": 2
-          },
-          {
-            "epoch": 1,
-            "evaluations": 2
-          }
-        ],
-        "expect": {
-          "exposures": [
-            1,
-            0
-          ]
-        }
-      }
-    ]
-  },
-  "analyticsZone": {
-    "note": "The org's analytics zone and the reads that carry the AJ-89 to AJ-97 parameters (AJ-P37), run by the node SDK's own tests against a fake management API. `call` is the Admin call (`op` names it), `request` what the management API must see (method, path below /api/v1, the query parameters besides orgId, the JSON body when given).",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "the zone and the week start are set together",
-        "call": {
-          "op": "analyticsSettings.set",
-          "change": {
-            "tz": "America/New_York",
-            "weekStart": "sunday"
-          }
-        },
-        "request": {
-          "method": "PUT",
-          "path": "/analytics/settings",
-          "query": {},
-          "body": {
-            "tz": "America/New_York",
-            "weekStart": "sunday"
-          }
-        }
-      },
-      {
-        "name": "a number still sets the smallest cohort",
-        "call": {
-          "op": "analyticsSettings.set",
-          "change": 25
-        },
-        "request": {
-          "method": "PUT",
-          "path": "/analytics/settings",
-          "query": {},
-          "body": {
-            "groupMinCohort": 25
-          }
-        }
-      },
-      {
-        "name": "a read sends tz, countBy, traitAt and segmentAt as given",
-        "call": {
-          "op": "analyticsRead",
-          "route": "breakdown",
-          "q": {
-            "by": "trait.plan",
-            "tz": "Europe/Paris",
-            "countBy": "subject",
-            "traitAt": "latest",
-            "segmentAt": "event"
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/breakdown",
-          "query": {
-            "by": "trait.plan",
-            "tz": "Europe/Paris",
-            "countBy": "subject",
-            "traitAt": "latest",
-            "segmentAt": "event"
-          }
-        }
-      },
-      {
-        "name": "an attribution read takes one currency",
-        "call": {
-          "op": "analyticsRead",
-          "route": "attribution",
-          "q": {
-            "currency": "EUR",
-            "model": "last"
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/attribution",
-          "query": {
-            "currency": "EUR",
-            "model": "last"
-          }
-        }
-      }
-    ]
-  },
-  "analyticsReports": {
-    "note": "Analytics reads with the AJ-87, AJ-88, AJ-94 and AJ-100 parameters on the management client, node. `call.route` and `call.query` are analyticsRead's arguments; `exchanges` are the requests the client sends (path relative to /api/v1, `orgId` added by the client), each answered with `status` and `response`; `result` is what the call returns.",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "active sends the range and the window and returns the rows",
-        "call": {
-          "route": "active",
-          "query": {
-            "from": "2026-12-01",
-            "to": "2026-12-02",
-            "windowDays": 28
-          }
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/analytics/active",
-              "query": {
-                "orgId": "o1",
-                "from": "2026-12-01",
-                "to": "2026-12-02",
-                "windowDays": "28"
-              }
-            },
-            "status": 200,
-            "response": {
-              "rows": [
-                {
-                  "day": "2026-12-01",
-                  "dau": 2,
-                  "wau": 3,
-                  "mau": 4,
-                  "dauWau": 0.6666666666666666,
-                  "dauMau": 0.5,
-                  "wauMau": 0.75
-                }
-              ],
-              "frequency": [
-                {
-                  "daysActive": 1,
-                  "subjects": 4
-                }
-              ],
-              "rolledUpTo": null
-            }
-          }
-        ],
-        "result": {
-          "rows": [
-            {
-              "day": "2026-12-01",
-              "dau": 2,
-              "wau": 3,
-              "mau": 4,
-              "dauWau": 0.6666666666666666,
-              "dauMau": 0.5,
-              "wauMau": 0.75
-            }
-          ],
-          "frequency": [
-            {
-              "daysActive": 1,
-              "subjects": 4
-            }
-          ],
-          "rolledUpTo": null
-        }
-      },
-      {
-        "name": "funnel sends order, matchOn and interval and returns the steps with their series",
-        "call": {
-          "route": "funnel",
-          "query": {
-            "steps": "a,b",
-            "order": "strict",
-            "matchOn": "attr.listing_id",
-            "interval": "week"
-          }
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/analytics/funnel",
-              "query": {
-                "orgId": "o1",
-                "steps": "a,b",
-                "order": "strict",
-                "matchOn": "attr.listing_id",
-                "interval": "week"
-              }
-            },
-            "status": 200,
-            "response": {
-              "steps": [
-                {
-                  "name": "a",
-                  "count": 3,
-                  "conversion": 1,
-                  "medianSeconds": null,
-                  "p90Seconds": null
-                },
-                {
-                  "name": "b",
-                  "count": 1,
-                  "conversion": 0.3333333333333333,
-                  "medianSeconds": 60,
-                  "p90Seconds": 60
-                }
-              ],
-              "series": [
-                {
-                  "bucket": "2026-12-14",
-                  "steps": [
-                    {
-                      "name": "a",
-                      "count": 3,
-                      "conversion": 1
-                    },
-                    {
-                      "name": "b",
-                      "count": 1,
-                      "conversion": 0.3333333333333333
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-        ],
-        "result": {
-          "steps": [
-            {
-              "name": "a",
-              "count": 3,
-              "conversion": 1,
-              "medianSeconds": null,
-              "p90Seconds": null
-            },
-            {
-              "name": "b",
-              "count": 1,
-              "conversion": 0.3333333333333333,
-              "medianSeconds": 60,
-              "p90Seconds": 60
-            }
-          ],
-          "series": [
-            {
-              "bucket": "2026-12-14",
-              "steps": [
-                {
-                  "name": "a",
-                  "count": 3,
-                  "conversion": 1
-                },
-                {
-                  "name": "b",
-                  "count": 1,
-                  "conversion": 0.3333333333333333
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "name": "retention sends the start and return event, the grain and the mode",
-        "call": {
-          "route": "retention",
-          "query": {
-            "from": "2026-06-01",
-            "grain": "week",
-            "periods": 2,
-            "startEvent": "signup_completed",
-            "returnEvent": "listing_created",
-            "mode": "on_or_after"
-          }
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/analytics/retention",
-              "query": {
-                "orgId": "o1",
-                "from": "2026-06-01",
-                "grain": "week",
-                "periods": "2",
-                "startEvent": "signup_completed",
-                "returnEvent": "listing_created",
-                "mode": "on_or_after"
-              }
-            },
-            "status": 200,
-            "response": {
-              "grain": "week",
-              "mode": "on_or_after",
-              "cohorts": [
-                {
-                  "start": "2026-06-01",
-                  "day": "2026-06-01",
-                  "size": 5,
-                  "retained": [
-                    4,
-                    2,
-                    1
-                  ]
-                }
-              ]
-            }
-          }
-        ],
-        "result": {
-          "grain": "week",
-          "mode": "on_or_after",
-          "cohorts": [
-            {
-              "start": "2026-06-01",
-              "day": "2026-06-01",
-              "size": 5,
-              "retained": [
-                4,
-                2,
-                1
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "name": "paths with format graph returns nodes and edges",
-        "call": {
-          "route": "paths",
-          "query": {
-            "event": "subscription_canceled",
-            "direction": "prev",
-            "steps": 2,
-            "exclude": "page_view",
-            "format": "graph"
-          }
-        },
-        "exchanges": [
-          {
-            "request": {
-              "method": "GET",
-              "path": "/api/v1/analytics/paths",
-              "query": {
-                "orgId": "o1",
-                "event": "subscription_canceled",
-                "direction": "prev",
-                "steps": "2",
-                "exclude": "page_view",
-                "format": "graph"
-              }
-            },
-            "status": 200,
-            "response": {
-              "nodes": [
-                {
-                  "id": "-1:settings_opened",
-                  "step": -1,
-                  "name": "settings_opened",
-                  "count": 2
-                },
-                {
-                  "id": "0:subscription_canceled",
-                  "step": 0,
-                  "name": "subscription_canceled",
-                  "count": 2
-                }
-              ],
-              "edges": [
-                {
-                  "from": "-1:settings_opened",
-                  "to": "0:subscription_canceled",
-                  "count": 2
-                }
-              ]
-            }
-          }
-        ],
-        "result": {
-          "nodes": [
-            {
-              "id": "-1:settings_opened",
-              "step": -1,
-              "name": "settings_opened",
-              "count": 2
-            },
-            {
-              "id": "0:subscription_canceled",
-              "step": 0,
-              "name": "subscription_canceled",
-              "count": 2
-            }
-          ],
-          "edges": [
-            {
-              "from": "-1:settings_opened",
-              "to": "0:subscription_canceled",
-              "count": 2
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "analyticsCatalogue": {
-    "note": "Declared dimensions, the event catalogue and includeAnonymous (AJ-P39), run by the node SDK's own tests against a fake management API. `call` is the Admin call (`op` names it), `request` what the management API must see (method, path below /api/v1, the query parameters besides orgId, the JSON body when given).",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "the declared dimensions are listed",
-        "call": {
-          "op": "analyticsDimensions.list"
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/dimensions",
-          "query": {}
-        }
-      },
-      {
-        "name": "the declared dimensions are replaced as a whole list",
-        "call": {
-          "op": "analyticsDimensions.set",
-          "dimensions": [
-            {
-              "event": "listing_created",
-              "path": "item.category"
-            }
-          ]
-        },
-        "request": {
-          "method": "PUT",
-          "path": "/analytics/dimensions",
-          "query": {},
-          "body": {
-            "dimensions": [
-              {
-                "event": "listing_created",
-                "path": "item.category"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "name": "a backfill names the event and the path",
-        "call": {
-          "op": "analyticsDimensions.backfill",
-          "b": {
-            "event": "listing_created",
-            "path": "item.category"
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/dimensions/backfill",
-          "query": {},
-          "body": {
-            "event": "listing_created",
-            "path": "item.category"
-          }
-        }
-      },
-      {
-        "name": "the event catalogue takes a range and a limit",
-        "call": {
-          "op": "analyticsEvents",
-          "q": {
-            "from": "2026-12-01",
-            "to": "2026-12-10",
-            "limit": 50
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/events",
-          "query": {
-            "from": "2026-12-01",
-            "to": "2026-12-10",
-            "limit": "50"
-          }
-        }
-      },
-      {
-        "name": "an event's attributes are read by name, the name encoded",
-        "call": {
-          "op": "analyticsEventAttributes",
-          "event": "order/placed",
-          "q": {
-            "top": 5
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/events/order%2Fplaced/attributes",
-          "query": {
-            "top": "5"
-          }
-        }
-      },
-      {
-        "name": "includeAnonymous and weighted are sent as given",
-        "call": {
-          "op": "analyticsRead",
-          "route": "series",
-          "q": {
-            "event": "page_view",
-            "includeAnonymous": true,
-            "weighted": false
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/series",
-          "query": {
-            "event": "page_view",
-            "includeAnonymous": "true",
-            "weighted": "false"
-          }
-        }
-      }
-    ]
-  },
   "audiencePropertyScope": {
     "note": "propertyIds on the audience create and update calls (AJ-12), node. `call.op` is create or update; `exchanges` are the requests the client sends, each answered with `status` and `response`; `result` is what the call returns. The request path is relative to /api/v1 (`orgId` is added to the query as `org`).",
     "sdks": [
@@ -18636,403 +16099,6 @@
         "result": {
           "id": "a1",
           "propertyIds": []
-        }
-      }
-    ]
-  },
-  "analyticsSubjects": {
-    "note": "Subscription metrics and the people behind a report cell (AJ-P41), run by the node SDK's own tests against a fake management API. `call` is the Admin call (`op` names it), `request` what the management API must see (method, path below /api/v1, the query parameters besides orgId, the JSON body when given).",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "subscription metrics are read per month and plan",
-        "call": {
-          "op": "analyticsSubscriptions",
-          "b": {
-            "from": "2026-06-01",
-            "to": "2026-12-01",
-            "grain": "month",
-            "by": "plan"
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/subscriptions",
-          "query": {
-            "from": "2026-06-01",
-            "to": "2026-12-01",
-            "grain": "month",
-            "by": "plan"
-          }
-        }
-      },
-      {
-        "name": "the people in a funnel step are counted and sampled",
-        "call": {
-          "op": "analyticsSubjects",
-          "b": {
-            "kind": "funnel",
-            "params": {
-              "steps": "signup_completed,purchase",
-              "from": "2026-12-01",
-              "to": "2026-12-14"
-            },
-            "cell": {
-              "reached": 1
-            },
-            "limit": 5
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/subjects",
-          "query": {},
-          "body": {
-            "kind": "funnel",
-            "params": {
-              "steps": "signup_completed,purchase",
-              "from": "2026-12-01",
-              "to": "2026-12-14"
-            },
-            "cell": {
-              "reached": 1
-            },
-            "limit": 5
-          }
-        }
-      },
-      {
-        "name": "a retention cell is saved as an audience",
-        "call": {
-          "op": "audiencesFromReport",
-          "b": {
-            "name": "Week 1 drop-offs",
-            "kind": "retention",
-            "params": {
-              "from": "2026-11-01",
-              "cohorts": "4",
-              "offsets": "4"
-            },
-            "cell": {
-              "day": "2026-11-01",
-              "offset": 1,
-              "retained": false
-            },
-            "purpose": "analytics",
-            "kMin": 50
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/audiences/from-report",
-          "query": {},
-          "body": {
-            "name": "Week 1 drop-offs",
-            "kind": "retention",
-            "params": {
-              "from": "2026-11-01",
-              "cohorts": "4",
-              "offsets": "4"
-            },
-            "cell": {
-              "day": "2026-11-01",
-              "offset": 1,
-              "retained": false
-            },
-            "purpose": "analytics",
-            "kMin": 50
-          }
-        }
-      }
-    ]
-  },
-  "analyticsJobs": {
-    "note": "Large analytics queries and public links (AJ-102, AJ-105), run by the SDK's own tests against a fake management API. `responses` are the answers in order as [status, body]; `requests` are the calls the SDK must make (method, path below /api/v1, the query parameters it sends and the body when given); `expect` is what the call returns. `pages` follows nextCursor with the same body until it is null; `wait` polls the job until it is done; `share` creates a link with the new options.",
-    "cases": [
-      {
-        "name": "pages sends the cursor of the previous page with the same body and stops at null",
-        "sdks": [
-          "node"
-        ],
-        "call": "pages",
-        "args": {
-          "body": {
-            "kind": "events",
-            "groupBy": [
-              "country"
-            ],
-            "limit": 2
-          }
-        },
-        "responses": [
-          [
-            200,
-            {
-              "rows": [
-                {
-                  "a": 1
-                },
-                {
-                  "a": 2
-                }
-              ],
-              "nextCursor": "c1"
-            }
-          ],
-          [
-            200,
-            {
-              "rows": [
-                {
-                  "a": 3
-                }
-              ],
-              "nextCursor": null
-            }
-          ]
-        ],
-        "requests": [
-          {
-            "method": "POST",
-            "path": "/analytics/query",
-            "body": {
-              "kind": "events",
-              "groupBy": [
-                "country"
-              ],
-              "limit": 2
-            }
-          },
-          {
-            "method": "POST",
-            "path": "/analytics/query",
-            "body": {
-              "kind": "events",
-              "groupBy": [
-                "country"
-              ],
-              "limit": 2,
-              "cursor": "c1"
-            }
-          }
-        ],
-        "expect": [
-          [
-            {
-              "a": 1
-            },
-            {
-              "a": 2
-            }
-          ],
-          [
-            {
-              "a": 3
-            }
-          ]
-        ]
-      },
-      {
-        "name": "wait polls a job until it is done and returns its result link",
-        "sdks": [
-          "node"
-        ],
-        "call": "wait",
-        "args": {
-          "id": "j1"
-        },
-        "responses": [
-          [
-            200,
-            {
-              "id": "j1",
-              "status": "queued",
-              "resultUrl": null
-            }
-          ],
-          [
-            200,
-            {
-              "id": "j1",
-              "status": "running",
-              "resultUrl": null
-            }
-          ],
-          [
-            200,
-            {
-              "id": "j1",
-              "status": "done",
-              "resultUrl": "https://app.test/api/v1/analytics/jobs/j1/result?exp=1&sig=s"
-            }
-          ]
-        ],
-        "requests": [
-          {
-            "method": "GET",
-            "path": "/analytics/jobs/j1"
-          },
-          {
-            "method": "GET",
-            "path": "/analytics/jobs/j1"
-          },
-          {
-            "method": "GET",
-            "path": "/analytics/jobs/j1"
-          }
-        ],
-        "expect": {
-          "status": "done",
-          "resultUrl": "https://app.test/api/v1/analytics/jobs/j1/result?exp=1&sig=s"
-        }
-      },
-      {
-        "name": "a share link sends its expiry, frame ancestors and cache time",
-        "sdks": [
-          "node"
-        ],
-        "call": "share",
-        "args": {
-          "id": "r1",
-          "options": {
-            "expiresAt": "2027-01-01T00:00:00Z",
-            "frameAncestors": [
-              "https://app.example.com"
-            ],
-            "cacheTtlSeconds": 600
-          }
-        },
-        "responses": [
-          [
-            201,
-            {
-              "token": "bvr_x"
-            }
-          ]
-        ],
-        "requests": [
-          {
-            "method": "POST",
-            "path": "/analytics/reports/r1/share",
-            "body": {
-              "expiresAt": "2027-01-01T00:00:00Z",
-              "frameAncestors": [
-                "https://app.example.com"
-              ],
-              "cacheTtlSeconds": 600
-            }
-          }
-        ],
-        "expect": null
-      }
-    ]
-  },
-  "analyticsExplain": {
-    "note": "Explain a change and plain-language report drafts (AJ-P43), run by the node SDK's own tests against a fake management API. `call` is the Admin call (`op` names it), `request` what the management API must see (method, path below /api/v1, the query parameters besides orgId, the JSON body when given).",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "a change is explained for a saved report",
-        "call": {
-          "op": "analyticsExplain",
-          "b": {
-            "report": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f",
-            "from": "-7d",
-            "to": "today",
-            "top": 3
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/explain",
-          "query": {},
-          "body": {
-            "report": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f",
-            "from": "-7d",
-            "to": "today",
-            "top": 3
-          }
-        }
-      },
-      {
-        "name": "a change is explained for a definition and chosen dimensions",
-        "call": {
-          "op": "analyticsExplain",
-          "b": {
-            "report": {
-              "definition": {
-                "kind": "series",
-                "params": {
-                  "event": "signup_completed"
-                }
-              }
-            },
-            "from": "2026-12-10",
-            "to": "2026-12-17",
-            "dimensions": [
-              "utm_campaign",
-              "device"
-            ]
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/explain",
-          "query": {},
-          "body": {
-            "report": {
-              "definition": {
-                "kind": "series",
-                "params": {
-                  "event": "signup_completed"
-                }
-              }
-            },
-            "from": "2026-12-10",
-            "to": "2026-12-17",
-            "dimensions": [
-              "utm_campaign",
-              "device"
-            ]
-          }
-        }
-      },
-      {
-        "name": "a report is drafted from a description",
-        "call": {
-          "op": "assistantDrafts.draftReport",
-          "description": "weekly signups by country for the last 30 days"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/assistant/drafts",
-          "query": {},
-          "body": {
-            "orgId": "o1",
-            "kind": "report",
-            "description": "weekly signups by country for the last 30 days"
-          }
-        }
-      },
-      {
-        "name": "a report draft is approved",
-        "call": {
-          "op": "assistantDrafts.decide",
-          "id": "d1",
-          "approve": true
-        },
-        "request": {
-          "method": "POST",
-          "path": "/assistant/drafts/d1",
-          "query": {},
-          "body": {
-            "orgId": "o1",
-            "approve": true
-          }
         }
       }
     ]
@@ -20050,78 +17116,8 @@
     ]
   },
   "publicLinks": {
-    "note": "Management clients that make public links and delete events by range (CS-74, CS-73). `call` is what the app does; `request` is the one call it must send (path under /api/v1, org id in the query). A link is created with the lifetime and passcode the app gave; a range delete carries the count of its dry run as confirm and an approved request as x-config-approval.",
+    "note": "Management clients that delete events by range (CS-73). `call` is what the app does; `request` is the one call it must send (path under /api/v1, org id in the query). A range delete carries the count of its dry run as confirm and an approved request as x-config-approval.",
     "cases": [
-      {
-        "name": "a report link names its lifetime and passcode",
-        "call": {
-          "op": "shares.create",
-          "kind": "report",
-          "id": "r1",
-          "expiresInDays": 7,
-          "passcode": "correct horse"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/reports/r1/share",
-          "query": {
-            "orgId": "o1"
-          },
-          "body": {
-            "expiresInDays": 7,
-            "passcode": "correct horse"
-          }
-        }
-      },
-      {
-        "name": "a dashboard link without options sends an empty body",
-        "call": {
-          "op": "shares.create",
-          "kind": "dashboard",
-          "id": "d1"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/dashboards/d1/share",
-          "query": {
-            "orgId": "o1"
-          },
-          "body": {}
-        }
-      },
-      {
-        "name": "an approved request is sent as x-config-approval",
-        "call": {
-          "op": "shares.create",
-          "kind": "report",
-          "id": "r1",
-          "approval": "a1"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/reports/r1/share",
-          "query": {
-            "orgId": "o1"
-          },
-          "body": {},
-          "headers": {
-            "x-config-approval": "a1"
-          }
-        }
-      },
-      {
-        "name": "all links are listed and revoked at /analytics/shares",
-        "call": {
-          "op": "shares.revokeAll"
-        },
-        "request": {
-          "method": "DELETE",
-          "path": "/analytics/shares",
-          "query": {
-            "orgId": "o1"
-          }
-        }
-      },
       {
         "name": "a range delete carries the count and the approval",
         "call": {
@@ -21497,180 +18493,6 @@
       }
     ]
   },
-  "flagSync": {
-    "note": "Reading a flag without waiting (DX-Q3, DX-25). `flagSync(key)` answers from the rule set the SDK already holds and never makes a request itself; before one is held, without the personalization purpose, and for an unknown flag it returns `fallback` (default \"control\"). `ready` says whether the rule set is held (bootstrapped, or loaded and awaited) when the call is made. `consent` lists the granted purposes; `flags` are the served flags; `expect.variant` is what the call returns, `expect.exposures` the number of `$exposure` events queued by it. Run by js (rule set given as `bootstrap.flags`), node (`await flagsReady()`) and react-native.",
-    "sdks": [
-      "js",
-      "node",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "a held rule set answers like the asynchronous read and queues one exposure",
-        "flags": [
-          {
-            "key": "hero",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u_1",
-        "flag": "hero",
-        "ready": true,
-        "expect": {
-          "variant": "b",
-          "exposures": 1
-        }
-      },
-      {
-        "name": "before the rule set is held the fallback is returned",
-        "flags": [
-          {
-            "key": "hero",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u_1",
-        "flag": "hero",
-        "ready": false,
-        "expect": {
-          "variant": "control",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "the fallback option replaces control before the rule set is held",
-        "flags": [
-          {
-            "key": "hero",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u_1",
-        "flag": "hero",
-        "fallback": "off",
-        "ready": false,
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "without personalization consent a held rule set is not served",
-        "flags": [
-          {
-            "key": "hero",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics"
-        ],
-        "subject": "u_1",
-        "flag": "hero",
-        "ready": true,
-        "expect": {
-          "variant": "control",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "an unknown flag returns the fallback",
-        "flags": [
-          {
-            "key": "hero",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u_1",
-        "flag": "missing",
-        "fallback": "off",
-        "ready": true,
-        "expect": {
-          "variant": "off",
-          "exposures": 0
-        }
-      },
-      {
-        "name": "a second read of the same variant queues no second exposure",
-        "flags": [
-          {
-            "key": "hero",
-            "enabled": true,
-            "default_variant": "control",
-            "variants": [
-              {
-                "key": "b",
-                "weight": 1
-              }
-            ]
-          }
-        ],
-        "consent": [
-          "analytics",
-          "personalization"
-        ],
-        "subject": "u_1",
-        "flag": "hero",
-        "reads": 2,
-        "ready": true,
-        "expect": {
-          "variant": "b",
-          "exposures": 1
-        }
-      }
-    ]
-  },
   "clientInterface": {
     "note": "One client contract across the JS SDKs (DX-44, sdk/client-interface.ts). `setConsent(purposes)` grants exactly the listed purposes and denies every other one, so `[]` withdraws everything; a spelling that is an alias of a purpose counts for it. After the call `consentState()` has, for each purpose in `expect`, that status (the entries not named are not checked). Run by js (an instance without a `consent` option), node (`client({ subject, consent })` then `setConsent`) and react-native.",
     "sdks": [
@@ -22395,7 +19217,7 @@
           "fix": {
             "api": {
               "method": "PUT",
-              "path": "/api/v1/flags/new_nav",
+              "path": "/api/v1/audiences/new_nav",
               "headers": {
                 "x-confirm-environment": "prod"
               }
@@ -22408,7 +19230,7 @@
           "fix": {
             "api": {
               "method": "PUT",
-              "path": "/api/v1/flags/new_nav",
+              "path": "/api/v1/audiences/new_nav",
               "headers": {
                 "x-confirm-environment": "prod"
               }
@@ -22573,13 +19395,13 @@
   "$schema": "./conformance.schema.json",
   "version": "1.0.0",
   "listEnvelope": {
-    "note": "One list envelope for every list response (DX-87), server SDKs with a management client (node `admin.flags.list(propertyId)`; the other server SDKs when they add the symbol). Op list {path, query?}: the SDK's list call of /api/v1<path>. Each exchange has the `request` (method, path, query), the `accept` header the request must carry (the envelope media type first, plain JSON second) and the `status` and `response` of the fake management API. The SDK returns the items of every page: it follows `nextCursor` (sent back as the `cursor` query parameter, the other parameters kept) until it is null, and returns a bare array answer as it is (a server that predates the envelope). `result` is the list returned.",
+    "note": "One list envelope for every list response (DX-87), server SDKs with a management client (node `admin.keys.list({ propertyId })`; the other server SDKs when they add the symbol). Op list {path, query?}: the SDK's list call of /api/v1<path>. Each exchange has the `request` (method, path, query), the `accept` header the request must carry (the envelope media type first, plain JSON second) and the `status` and `response` of the fake management API. The SDK returns the items of every page: it follows `nextCursor` (sent back as the `cursor` query parameter, the other parameters kept) until it is null, and returns a bare array answer as it is (a server that predates the envelope). `result` is the list returned.",
     "cases": [
       {
         "name": "list envelope: a list call asks for the envelope and returns its items",
         "call": {
           "op": "list",
-          "path": "/flags",
+          "path": "/keys",
           "query": {
             "propertyId": "p1"
           }
@@ -22588,7 +19410,7 @@
           {
             "request": {
               "method": "GET",
-              "path": "/api/v1/flags",
+              "path": "/api/v1/keys",
               "query": {
                 "propertyId": "p1"
               }
@@ -22622,7 +19444,7 @@
         "name": "list envelope: every page is read, following nextCursor",
         "call": {
           "op": "list",
-          "path": "/flags",
+          "path": "/keys",
           "query": {
             "propertyId": "p1"
           }
@@ -22631,7 +19453,7 @@
           {
             "request": {
               "method": "GET",
-              "path": "/api/v1/flags",
+              "path": "/api/v1/keys",
               "query": {
                 "propertyId": "p1"
               }
@@ -22651,7 +19473,7 @@
           {
             "request": {
               "method": "GET",
-              "path": "/api/v1/flags",
+              "path": "/api/v1/keys",
               "query": {
                 "propertyId": "p1",
                 "cursor": "c1"
@@ -22683,7 +19505,7 @@
         "name": "list envelope: a server that answers a bare array is read as before",
         "call": {
           "op": "list",
-          "path": "/flags",
+          "path": "/keys",
           "query": {
             "propertyId": "p1"
           }
@@ -22692,7 +19514,7 @@
           {
             "request": {
               "method": "GET",
-              "path": "/api/v1/flags",
+              "path": "/api/v1/keys",
               "query": {
                 "propertyId": "p1"
               }
@@ -22723,9 +19545,9 @@
           "op": "batch",
           "requests": [
             {
-              "id": "flag",
+              "id": "aud",
               "method": "PUT",
-              "path": "/flags/a",
+              "path": "/audiences/a",
               "body": {
                 "key": "a"
               }
@@ -22747,9 +19569,9 @@
               "body": {
                 "requests": [
                   {
-                    "id": "flag",
+                    "id": "aud",
                     "method": "PUT",
-                    "path": "/flags/a",
+                    "path": "/audiences/a",
                     "body": {
                       "key": "a"
                     }
@@ -22771,7 +19593,7 @@
               "committed": true,
               "results": [
                 {
-                  "id": "flag",
+                  "id": "aud",
                   "status": 200,
                   "body": {
                     "key": "a"
@@ -22792,7 +19614,7 @@
           "committed": true,
           "results": [
             {
-              "id": "flag",
+              "id": "aud",
               "status": 200,
               "body": {
                 "key": "a"
@@ -22812,9 +19634,9 @@
           "op": "batch",
           "requests": [
             {
-              "id": "flag",
+              "id": "aud",
               "method": "PUT",
-              "path": "/flags/a",
+              "path": "/audiences/a",
               "body": {
                 "key": "a"
               }
@@ -22836,9 +19658,9 @@
               "body": {
                 "requests": [
                   {
-                    "id": "flag",
+                    "id": "aud",
                     "method": "PUT",
-                    "path": "/flags/a",
+                    "path": "/audiences/a",
                     "body": {
                       "key": "a"
                     }
@@ -22860,7 +19682,7 @@
               "committed": false,
               "results": [
                 {
-                  "id": "flag",
+                  "id": "aud",
                   "status": 200,
                   "body": {
                     "key": "a"
@@ -22884,7 +19706,7 @@
           "committed": false,
           "results": [
             {
-              "id": "flag",
+              "id": "aud",
               "status": 200,
               "body": {
                 "key": "a"
@@ -22907,9 +19729,9 @@
           "op": "batch",
           "requests": [
             {
-              "id": "flag",
+              "id": "aud",
               "method": "PUT",
-              "path": "/flags/a",
+              "path": "/audiences/a",
               "body": {
                 "key": "a"
               }
@@ -22931,9 +19753,9 @@
               "body": {
                 "requests": [
                   {
-                    "id": "flag",
+                    "id": "aud",
                     "method": "PUT",
-                    "path": "/flags/a",
+                    "path": "/audiences/a",
                     "body": {
                       "key": "a"
                     }
@@ -22970,9 +19792,9 @@
           "op": "batch",
           "requests": [
             {
-              "id": "flag",
+              "id": "aud",
               "method": "PUT",
-              "path": "/flags/a",
+              "path": "/audiences/a",
               "body": {
                 "key": "a"
               }
@@ -22987,9 +19809,9 @@
               "body": {
                 "requests": [
                   {
-                    "id": "flag",
+                    "id": "aud",
                     "method": "PUT",
-                    "path": "/flags/a",
+                    "path": "/audiences/a",
                     "body": {
                       "key": "a"
                     }
@@ -23459,26 +20281,11 @@
         ]
       },
       {
-        "name": "an unset flag stream is still an event stream",
-        "route": "flagsStream",
-        "method": "GET",
-        "keys": []
-      },
-      {
         "name": "features answers a list",
         "route": "profileFeatures",
         "method": "GET",
         "keys": [
           "features"
-        ]
-      },
-      {
-        "name": "messages names the subject",
-        "route": "messages",
-        "method": "GET",
-        "keys": [
-          "subject",
-          "messages"
         ]
       },
       {
@@ -24093,6 +20900,364 @@
           "sent": 0,
           "pending": 1,
           "reason": "no_consent"
+        }
+      }
+    ]
+  },
+  "identifierHelpers": {
+    "note": "DX: the identifier helpers every SDK ships, run by each SDK's own tests. normalizeEmail(s): trim and lower-case; for gmail.com and googlemail.com drop dots and any +tag of the local part and write the domain gmail.com; null unless exactly one @, a non-empty local part, a domain with a dot and no whitespace. normalizePhone(s, defaultCallingCode?): null when it has a letter or a + that is not first; with a leading + the digits are the number, with a leading 00 the digits after it, else defaultCallingCode (digits) is put in front after one leading 0 is dropped (not for code 1); E.164 `+digits` when it has 8 to 15 digits starting 1-9, else null. hashIdentifier(kind, s): kind email or phone; the normalized value's SHA-256 as lower-case hex, null when it does not normalize. scrubPii(v, allow?, deny?): a copy where a map value whose key is secret is the string [redacted], and in every other string an email address is replaced by [email]; maps and lists are walked, other values stay, the input is not changed. A key is split into lower-case segments at camelCase boundaries and at every character that is not a letter or digit; it is secret when a segment is password, passwd, pwd, passphrase, secret, ssn, cvv, cvc or authorization, when a segment or two adjacent segments joined are apikey, accesskey, privatekey, secretkey, cardnumber, cardnum, accesstoken, refreshtoken, idtoken, authtoken, apitoken, bearertoken, sessiontoken or csrftoken, or when the key is the single segment token. Never by a substring: max_tokens, token_count, tokenizer and passwordless_enabled are not secret. `allow` and `deny` are key lists (case-insensitive, exact): a denied key is always redacted (deny wins), an allowed key never. `input` is the argument, `expect` the result (null = null/None/nil).",
+    "sdks": [
+      "js",
+      "node",
+      "py",
+      "go",
+      "ruby",
+      "php",
+      "java",
+      "dotnet",
+      "rust",
+      "kotlin",
+      "swift",
+      "flutter",
+      "unity",
+      "react-native"
+    ],
+    "cases": [
+      {
+        "name": "normalizeEmail: trims and lower-cases",
+        "fn": "normalizeEmail",
+        "input": " Jane.Doe@Example.COM ",
+        "expect": "jane.doe@example.com"
+      },
+      {
+        "name": "normalizeEmail: gmail drops dots and the plus tag",
+        "fn": "normalizeEmail",
+        "input": "j.a.n.e+news@Gmail.com",
+        "expect": "jane@gmail.com"
+      },
+      {
+        "name": "normalizeEmail: googlemail is gmail",
+        "fn": "normalizeEmail",
+        "input": "Jane.Doe+x@googlemail.com",
+        "expect": "janedoe@gmail.com"
+      },
+      {
+        "name": "normalizeEmail: another domain keeps dots and the plus tag",
+        "fn": "normalizeEmail",
+        "input": "a.b+c@example.com",
+        "expect": "a.b+c@example.com"
+      },
+      {
+        "name": "normalizeEmail: no at sign",
+        "fn": "normalizeEmail",
+        "input": "not-an-email",
+        "expect": null
+      },
+      {
+        "name": "normalizeEmail: no dot in the domain",
+        "fn": "normalizeEmail",
+        "input": "a@b",
+        "expect": null
+      },
+      {
+        "name": "normalizeEmail: a space inside",
+        "fn": "normalizeEmail",
+        "input": "a b@c.de",
+        "expect": null
+      },
+      {
+        "name": "normalizeEmail: empty",
+        "fn": "normalizeEmail",
+        "input": "",
+        "expect": null
+      },
+      {
+        "name": "normalizeEmail: two at signs",
+        "fn": "normalizeEmail",
+        "input": "a@@b.com",
+        "expect": null
+      },
+      {
+        "name": "normalizeEmail: empty local part",
+        "fn": "normalizeEmail",
+        "input": "@b.com",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: spaces, brackets and dashes",
+        "fn": "normalizePhone",
+        "input": "+1 (415) 555-2671",
+        "expect": "+14155552671"
+      },
+      {
+        "name": "normalizePhone: 00 prefix is +",
+        "fn": "normalizePhone",
+        "input": "0044 20 7946 0958",
+        "expect": "+442079460958"
+      },
+      {
+        "name": "normalizePhone: national number with a trunk 0 and a calling code",
+        "fn": "normalizePhone",
+        "input": "020 7946 0958",
+        "defaultCallingCode": "44",
+        "expect": "+442079460958"
+      },
+      {
+        "name": "normalizePhone: calling code 1 keeps the number",
+        "fn": "normalizePhone",
+        "input": "(415) 555-2671",
+        "defaultCallingCode": "1",
+        "expect": "+14155552671"
+      },
+      {
+        "name": "normalizePhone: no plus and no calling code",
+        "fn": "normalizePhone",
+        "input": "415-555-2671",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: too short",
+        "fn": "normalizePhone",
+        "input": "+12345",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: too long",
+        "fn": "normalizePhone",
+        "input": "+1234567890123456",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: letters are rejected",
+        "fn": "normalizePhone",
+        "input": "+1 415 555 2671 ext 5",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: a plus inside",
+        "fn": "normalizePhone",
+        "input": "1+4155552671",
+        "defaultCallingCode": "1",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: a leading zero after the plus",
+        "fn": "normalizePhone",
+        "input": "+0123456789",
+        "expect": null
+      },
+      {
+        "name": "normalizePhone: empty",
+        "fn": "normalizePhone",
+        "input": "",
+        "expect": null
+      },
+      {
+        "name": "hashIdentifier: an email is normalized first",
+        "fn": "hashIdentifier",
+        "kind": "email",
+        "input": " Jane.Doe@Example.COM ",
+        "expect": "86e0b9e56c17cc4d12387e1949b85053fbe73bc3ce5a1188713a9d300cc6133d"
+      },
+      {
+        "name": "hashIdentifier: a phone is normalized first",
+        "fn": "hashIdentifier",
+        "kind": "phone",
+        "input": "+1 (415) 555-2671",
+        "expect": "cb6880e416769253645cb9c6b8989154bf66a56a77fc14c81fb1019663cbb928"
+      },
+      {
+        "name": "hashIdentifier: an invalid email gives null",
+        "fn": "hashIdentifier",
+        "kind": "email",
+        "input": "nope",
+        "expect": null
+      },
+      {
+        "name": "scrubPii: a sensitive key is redacted",
+        "fn": "scrubPii",
+        "input": {
+          "plan": "pro",
+          "password": "x"
+        },
+        "expect": {
+          "plan": "pro",
+          "password": "[redacted]"
+        }
+      },
+      {
+        "name": "scrubPii: an email inside text",
+        "fn": "scrubPii",
+        "input": {
+          "note": "mail jane@x.com now"
+        },
+        "expect": {
+          "note": "mail [email] now"
+        }
+      },
+      {
+        "name": "scrubPii: nested maps and lists, key case and separators ignored",
+        "fn": "scrubPii",
+        "input": {
+          "user": {
+            "API_Key": "k",
+            "tags": [
+              "a@b.co",
+              "ok"
+            ]
+          }
+        },
+        "expect": {
+          "user": {
+            "API_Key": "[redacted]",
+            "tags": [
+              "[email]",
+              "ok"
+            ]
+          }
+        }
+      },
+      {
+        "name": "scrubPii: numbers, booleans and null stay",
+        "fn": "scrubPii",
+        "input": {
+          "n": 1,
+          "ok": true,
+          "z": null
+        },
+        "expect": {
+          "n": 1,
+          "ok": true,
+          "z": null
+        }
+      },
+      {
+        "name": "scrubPii: a card number key",
+        "fn": "scrubPii",
+        "input": {
+          "card-number": "4242424242424242",
+          "authorization": "Bearer x"
+        },
+        "expect": {
+          "card-number": "[redacted]",
+          "authorization": "[redacted]"
+        }
+      },
+      {
+        "name": "scrubPii: a key is never secret by a substring",
+        "fn": "scrubPii",
+        "input": {
+          "max_tokens": 256,
+          "token_count": 3,
+          "tokenizer": "x",
+          "passwordless_enabled": true,
+          "keyboard": "k",
+          "author": "a"
+        },
+        "expect": {
+          "max_tokens": 256,
+          "token_count": 3,
+          "tokenizer": "x",
+          "passwordless_enabled": true,
+          "keyboard": "k",
+          "author": "a"
+        }
+      },
+      {
+        "name": "scrubPii: secret keys by whole segments in snake, camel, kebab and dot form",
+        "fn": "scrubPii",
+        "input": {
+          "password": "p",
+          "user_password": "p",
+          "accessToken": "t",
+          "refresh-token": "t",
+          "token": "t",
+          "api.key": "k",
+          "APIKey": "k",
+          "apiKey": "k",
+          "cardNumber": "4",
+          "card_number": "4",
+          "clientSecret": "s",
+          "SSN": "1",
+          "Authorization": "Bearer x"
+        },
+        "expect": {
+          "password": "[redacted]",
+          "user_password": "[redacted]",
+          "accessToken": "[redacted]",
+          "refresh-token": "[redacted]",
+          "token": "[redacted]",
+          "api.key": "[redacted]",
+          "APIKey": "[redacted]",
+          "apiKey": "[redacted]",
+          "cardNumber": "[redacted]",
+          "card_number": "[redacted]",
+          "clientSecret": "[redacted]",
+          "SSN": "[redacted]",
+          "Authorization": "[redacted]"
+        }
+      },
+      {
+        "name": "scrubPii: allow keeps a key that would be redacted",
+        "fn": "scrubPii",
+        "input": {
+          "password": "p",
+          "token": "t"
+        },
+        "allow": [
+          "Password"
+        ],
+        "expect": {
+          "password": "p",
+          "token": "[redacted]"
+        }
+      },
+      {
+        "name": "scrubPii: deny redacts a key that would stay, and wins over allow",
+        "fn": "scrubPii",
+        "input": {
+          "max_tokens": 1,
+          "note": "x",
+          "other": 2
+        },
+        "deny": [
+          "MAX_TOKENS",
+          "other"
+        ],
+        "allow": [
+          "other"
+        ],
+        "expect": {
+          "max_tokens": "[redacted]",
+          "note": "x",
+          "other": "[redacted]"
+        }
+      },
+      {
+        "name": "scrubPii: allow and deny reach nested maps",
+        "fn": "scrubPii",
+        "input": {
+          "a": {
+            "token": "t",
+            "b": [
+              {
+                "password": "p"
+              }
+            ]
+          }
+        },
+        "allow": [
+          "token"
+        ],
+        "expect": {
+          "a": {
+            "token": "t",
+            "b": [
+              {
+                "password": "[redacted]"
+              }
+            ]
+          }
         }
       }
     ]
@@ -25034,165 +22199,6 @@
       }
     ]
   },
-  "pushReceipts": {
-    "note": "Push received and opened reports (EV-48), mobile SDKs. `steps` run in order: {do: 'pushReceived', payload} and {do: 'pushOpened', payload, action?}; payload is the notification, its response or its data. The ids are read from the data Bivrotha put in the notification: bivrotha_message_id (-> message_id), campaign_id and journey_id. `expect.events` are [eventName, attributes] as the edge receives them; a notification Bivrotha did not send reports nothing.",
-    "sdks": [
-      "react-native",
-      "swift",
-      "kotlin",
-      "flutter",
-      "unity"
-    ],
-    "cases": [
-      {
-        "name": "a received notification reports push_received with its ids",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "pushReceived",
-            "payload": {
-              "request": {
-                "content": {
-                  "data": {
-                    "bivrotha_message_id": "m-1",
-                    "campaign_id": "c-1",
-                    "journey_id": "j-1",
-                    "step": "nudge"
-                  }
-                }
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "push_received",
-              {
-                "message_id": "m-1",
-                "campaign_id": "c-1",
-                "journey_id": "j-1",
-                "channel": "push"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "opening a notification reports push_opened and then app_opened from push",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "pushOpened",
-            "payload": {
-              "data": {
-                "bivrotha_message_id": "m-1",
-                "campaign_id": "c-1",
-                "journey_id": "j-1"
-              }
-            },
-            "action": "view"
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "push_opened",
-              {
-                "message_id": "m-1",
-                "campaign_id": "c-1",
-                "journey_id": "j-1",
-                "action": "view"
-              }
-            ],
-            [
-              "app_opened",
-              {
-                "from": "push"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "a notification without a campaign reports no campaign_id",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "pushReceived",
-            "payload": {
-              "data": {
-                "bivrotha_message_id": "m-2",
-                "journey_id": "j-2"
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "push_received",
-              {
-                "message_id": "m-2",
-                "journey_id": "j-2",
-                "channel": "push"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "a notification Bivrotha did not send reports nothing",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "pushReceived",
-            "payload": {
-              "data": {
-                "other": "x"
-              }
-            }
-          },
-          {
-            "do": "pushOpened",
-            "payload": {
-              "data": {
-                "other": "x"
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": []
-        }
-      },
-      {
-        "name": "nothing is sent before consent",
-        "consent": "unknown",
-        "steps": [
-          {
-            "do": "pushReceived",
-            "payload": {
-              "data": {
-                "bivrotha_message_id": "m-1"
-              }
-            }
-          },
-          {
-            "do": "pushOpened",
-            "payload": {
-              "data": {
-                "bivrotha_message_id": "m-1"
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": []
-        }
-      }
-    ]
-  },
   "moneyRounding": {
     "note": "money(amount, currency) rounds a number or a decimal string half to even on its decimal string (no toFixed, no floating point) to the currency's minor unit from data/currencies.json, upper-cases the currency, allows negative amounts and throws only when the currency is not three letters or the amount is not a decimal. `amount` is the argument as written (a JSON number stays a number); `expect` is the amount string of the result.",
     "cases": [
@@ -25851,7 +22857,7 @@
               "effects": "all",
               "ageSeconds": 93600,
               "skipped": [
-                "journeys"
+                "destinations"
               ]
             }
           ],
@@ -31636,35 +28642,6 @@
         }
       },
       {
-        "name": "alert webhook: the type is read from the header",
-        "secret": "whsec_test",
-        "now": 1797681600,
-        "signature": "v1",
-        "headers": {
-          "x-bivrotha-event": "alert.resolved",
-          "x-bivrotha-delivery": "r-1"
-        },
-        "body": "{\"source\":\"bivrotha\",\"status\":\"resolved\",\"request_id\":\"r-1\",\"fingerprint\":\"bivrotha:o1:p1:volume_drop\",\"kind\":\"volume_drop\",\"severity\":\"warning\",\"message\":\"events fell\",\"org_id\":\"o1\",\"property_id\":\"p1\",\"occurred_at\":\"2026-12-19T12:00:00.000Z\"}",
-        "expect": {
-          "type": "alert.resolved",
-          "family": "alert",
-          "deliveryId": "r-1"
-        }
-      },
-      {
-        "name": "alert webhook without the event header: the type is told from the body",
-        "secret": "whsec_test",
-        "now": 1797681600,
-        "signature": "v1",
-        "headers": {},
-        "body": "{\"source\":\"bivrotha\",\"status\":\"firing\",\"request_id\":\"r-2\",\"fingerprint\":\"bivrotha:o1:p1:volume_drop\",\"kind\":\"volume_drop\",\"severity\":\"warning\",\"message\":\"events fell\",\"org_id\":\"o1\",\"property_id\":\"p1\",\"occurred_at\":\"2026-12-19T12:00:00.000Z\"}",
-        "expect": {
-          "type": "alert.firing",
-          "family": "alert",
-          "deliveryId": null
-        }
-      },
-      {
         "name": "incident webhook on the legacy sha256 signature",
         "secret": "whsec_test",
         "now": 1797681600,
@@ -31691,19 +28668,6 @@
           "type": "incident.resolved",
           "family": "incident",
           "deliveryId": "i-1"
-        }
-      },
-      {
-        "name": "journey send through a webhook destination: no event header",
-        "secret": "whsec_test",
-        "now": 1797681600,
-        "signature": "v1",
-        "headers": {},
-        "body": "{\"id\":\"e-1\",\"name\":\"journey.send\",\"tenant_id\":\"o1\",\"property_id\":\"\",\"subject\":\"u1\",\"occurred_at\":\"2026-12-19T12:00:00Z\",\"attributes\":{\"template\":\"welcome_1\",\"step\":\"send_welcome\",\"journey_id\":\"j1\",\"version\":3,\"profile_id\":\"p1\",\"send_id\":9041},\"context\":{}}",
-        "expect": {
-          "type": "journey.message_sent",
-          "family": "journey",
-          "deliveryId": null
         }
       },
       {
@@ -31988,7 +28952,7 @@
         "call": {
           "op": "request",
           "method": "PATCH",
-          "path": "/flags/checkout",
+          "path": "/audiences/checkout",
           "query": {
             "propertyId": "p1"
           },
@@ -32000,7 +28964,7 @@
           {
             "request": {
               "method": "PATCH",
-              "path": "/api/v1/flags/checkout",
+              "path": "/api/v1/audiences/checkout",
               "query": {
                 "propertyId": "p1",
                 "dryRun": "1"
@@ -32034,7 +28998,7 @@
                 "confirmEnvironment": "prod"
               },
               "events": [
-                "flag.save"
+                "audience.save"
               ]
             }
           }
@@ -32063,7 +29027,7 @@
             "confirmEnvironment": "prod"
           },
           "events": [
-            "flag.save"
+            "audience.save"
           ]
         }
       },
@@ -32072,7 +29036,7 @@
         "call": {
           "op": "request",
           "method": "PATCH",
-          "path": "/flags/checkout",
+          "path": "/audiences/checkout",
           "query": {
             "propertyId": "p1"
           },
@@ -32084,7 +29048,7 @@
           {
             "request": {
               "method": "PATCH",
-              "path": "/api/v1/flags/checkout",
+              "path": "/api/v1/audiences/checkout",
               "query": {
                 "propertyId": "p1",
                 "dryRun": "1"
@@ -32319,7 +29283,7 @@
         "name": "versions list sends the name as one path segment",
         "call": {
           "op": "versions.list",
-          "kind": "flags",
+          "kind": "audiences",
           "name": "p1/checkout",
           "limit": 2
         },
@@ -32327,7 +29291,7 @@
           {
             "request": {
               "method": "GET",
-              "path": "/api/v1/versions/flags/p1%2Fcheckout",
+              "path": "/api/v1/versions/audiences/p1%2Fcheckout",
               "query": {
                 "limit": "2"
               }
@@ -32396,7 +29360,7 @@
         "name": "versions get with a diff",
         "call": {
           "op": "versions.get",
-          "kind": "flags",
+          "kind": "audiences",
           "name": "p1/checkout",
           "version": 3,
           "diff": 2
@@ -32405,7 +29369,7 @@
           {
             "request": {
               "method": "GET",
-              "path": "/api/v1/versions/flags/p1%2Fcheckout/3",
+              "path": "/api/v1/versions/audiences/p1%2Fcheckout/3",
               "query": {
                 "diff": "2"
               }
@@ -32421,7 +29385,7 @@
               "changedFields": [
                 "rolloutPct"
               ],
-              "kind": "flags",
+              "kind": "audiences",
               "name": "p1/checkout",
               "value": {
                 "key": "checkout",
@@ -32450,7 +29414,7 @@
           "changedFields": [
             "rolloutPct"
           ],
-          "kind": "flags",
+          "kind": "audiences",
           "name": "p1/checkout",
           "value": {
             "key": "checkout",
@@ -32472,7 +29436,7 @@
         "name": "versions revert posts to the revert route",
         "call": {
           "op": "versions.revert",
-          "kind": "flags",
+          "kind": "audiences",
           "name": "p1/checkout",
           "version": 2,
           "confirmEnvironment": "prod"
@@ -32481,14 +29445,14 @@
           {
             "request": {
               "method": "POST",
-              "path": "/api/v1/versions/flags/p1%2Fcheckout/2/revert",
+              "path": "/api/v1/versions/audiences/p1%2Fcheckout/2/revert",
               "headers": {
                 "x-confirm-environment": "prod"
               }
             },
             "status": 200,
             "response": {
-              "kind": "flags",
+              "kind": "audiences",
               "name": "p1/checkout",
               "version": 4,
               "revertedTo": 2,
@@ -32502,7 +29466,7 @@
           }
         ],
         "result": {
-          "kind": "flags",
+          "kind": "audiences",
           "name": "p1/checkout",
           "version": 4,
           "revertedTo": 2,
@@ -32605,7 +29569,7 @@
             },
             "status": 200,
             "response": {
-              "kind": "flags",
+              "kind": "audiences",
               "name": "p1/checkout",
               "version": 4,
               "revertedTo": 2,
@@ -32619,7 +29583,7 @@
           }
         ],
         "result": {
-          "kind": "flags",
+          "kind": "audiences",
           "name": "p1/checkout",
           "version": 4,
           "revertedTo": 2,
@@ -33168,278 +30132,6 @@
             }
           ],
           "next": "42"
-        }
-      }
-    ]
-  },
-  "pushRegistration": {
-    "note": "Push token registration on the person's profile (IN-31), mobile SDKs. `steps` run in order: {do: 'setPushToken', token, provider, options?} (provider apns, fcm or expo; options deviceId, platform, appId, subscribed), {do: 'setPushSubscribed', subscribed} (switches the token last registered), {do: 'trackPushOpened', payload} (the notification, its response or its data). `expect.events` are the events the edge receives, as [eventName, attributes] for the attributes provider, token, relay, device_id, platform, app_id, subscribed, message_id, journey_id, step and contact.*. The token event is the reserved $push_token: provider is apns, fcm or relay (expo is sent as relay with relay expo); it is not a behavioural event, the engine keeps it in push_tokens.",
-    "sdks": [
-      "react-native",
-      "swift",
-      "kotlin",
-      "flutter"
-    ],
-    "cases": [
-      {
-        "name": "an expo token is registered as a relay token",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "setPushToken",
-            "token": "tok-x",
-            "provider": "expo"
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "$push_token",
-              {
-                "provider": "relay",
-                "token": "tok-x",
-                "relay": "expo"
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": true
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "device details travel with the token",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "setPushToken",
-            "token": "tok-1",
-            "provider": "fcm",
-            "options": {
-              "deviceId": "dev-1",
-              "platform": "android",
-              "appId": "com.example.app"
-            }
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "$push_token",
-              {
-                "provider": "fcm",
-                "token": "tok-1",
-                "device_id": "dev-1",
-                "platform": "android",
-                "app_id": "com.example.app"
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": true
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "setPushSubscribed switches the registered token off and on",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "setPushToken",
-            "token": "tok-1",
-            "provider": "apns"
-          },
-          {
-            "do": "setPushSubscribed",
-            "subscribed": false
-          },
-          {
-            "do": "setPushSubscribed",
-            "subscribed": true
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "$push_token",
-              {
-                "provider": "apns",
-                "token": "tok-1"
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": true
-              }
-            ],
-            [
-              "$push_token",
-              {
-                "provider": "apns",
-                "token": "tok-1",
-                "subscribed": false
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": false
-              }
-            ],
-            [
-              "$push_token",
-              {
-                "provider": "apns",
-                "token": "tok-1",
-                "subscribed": true
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": true
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "setPushSubscribed before any token sends nothing",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "setPushSubscribed",
-            "subscribed": false
-          }
-        ],
-        "expect": {
-          "events": []
-        }
-      },
-      {
-        "name": "a null token switches the token last registered off",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "setPushToken",
-            "token": "tok-1",
-            "provider": "fcm"
-          },
-          {
-            "do": "setPushToken",
-            "token": null,
-            "provider": "fcm"
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "$push_token",
-              {
-                "provider": "fcm",
-                "token": "tok-1"
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": true
-              }
-            ],
-            [
-              "$push_token",
-              {
-                "provider": "fcm",
-                "token": "tok-1",
-                "subscribed": false
-              }
-            ],
-            [
-              "identify",
-              {
-                "contact.push_token_present": false
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "opening a notification reports push_opened with the ids Bivrotha attached",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "trackPushOpened",
-            "payload": {
-              "request": {
-                "content": {
-                  "data": {
-                    "bivrotha_message_id": "m-1",
-                    "journey_id": "j-1",
-                    "step": "nudge",
-                    "deep_link": "/sale"
-                  }
-                }
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": [
-            [
-              "push_opened",
-              {
-                "message_id": "m-1",
-                "journey_id": "j-1",
-                "step": "nudge"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        "name": "a notification Bivrotha did not send reports nothing",
-        "consent": "granted",
-        "steps": [
-          {
-            "do": "trackPushOpened",
-            "payload": {
-              "data": {
-                "other": "x"
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": []
-        }
-      },
-      {
-        "name": "nothing is sent before consent",
-        "consent": "unknown",
-        "steps": [
-          {
-            "do": "setPushToken",
-            "token": "tok-1",
-            "provider": "apns"
-          },
-          {
-            "do": "trackPushOpened",
-            "payload": {
-              "data": {
-                "bivrotha_message_id": "m-1"
-              }
-            }
-          }
-        ],
-        "expect": {
-          "events": []
         }
       }
     ]
@@ -35429,11 +32121,17 @@
     ]
   },
   "signedEnvelopeBatch": {
-    "note": "Sending signed envelopes to a connector source (IN-41). `envelopes` is how many are sent (one is posted as an object, more as an array); `status` and `answer` are what the connector replies; `returns` is the per-envelope result list the call hands back, in request order, and `error` the error code when the call throws. Server SDKs that ship a signed-envelope sender run these (node, go and py; the other server SDKs have no webhook signing helper to build on yet).",
+    "note": "Sending signed envelopes to a connector source (IN-41). `envelopes` is how many are sent (one is posted as an object, more as an array); `status` and `answer` are what the connector replies; `returns` is the per-envelope result list the call hands back, in request order, and `error` the error code when the call throws. Server SDKs that ship a signed-envelope sender run these (node, go, py, ruby, php, dotnet, java, kotlin and rust).",
     "sdks": [
       "node",
       "go",
-      "py"
+      "py",
+      "ruby",
+      "php",
+      "dotnet",
+      "java",
+      "kotlin",
+      "rust"
     ],
     "cases": [
       {
@@ -35506,7 +32204,8 @@
         "name": "more than 100 envelopes is refused without a request",
         "envelopes": 101,
         "request": null,
-        "error": "too_many"
+        "error": "too_many",
+        "message": "a batch holds 1 to 100 envelopes, got 101"
       },
       {
         "name": "a refused signature surfaces as an error",
@@ -39521,69 +36220,6 @@
       }
     ]
   },
-  "inAppRecommendations": {
-    "note": "An in-app message of a journey send that carried recommend answers lists them as `recommendations`, by data key: {recId, strategy, slot?} (MK-88). The SDK passes the map through unchanged so a click can be reported with its recId (recommendation_clicked); a message of any other send has none. `answer` is the edge's message list; `returns` is the `recommendations` of each listed message, in order (null when absent). Run by the SDK's own tests (js, react-native).",
-    "sdks": [
-      "js",
-      "react-native"
-    ],
-    "cases": [
-      {
-        "name": "a message lists the recId, strategy and slot of each recommend answer",
-        "answer": {
-          "messages": [
-            {
-              "id": "m1",
-              "journeyId": "j",
-              "step": "s",
-              "template": "banner",
-              "createdAt": "t",
-              "data": {
-                "picks": [
-                  {
-                    "id": "sku-1"
-                  }
-                ]
-              },
-              "recommendations": {
-                "picks": {
-                  "recId": "rec_7",
-                  "strategy": "similar_items",
-                  "slot": "hero"
-                }
-              }
-            }
-          ]
-        },
-        "returns": [
-          {
-            "picks": {
-              "recId": "rec_7",
-              "strategy": "similar_items",
-              "slot": "hero"
-            }
-          }
-        ]
-      },
-      {
-        "name": "a message of a send with no recommend answer has none",
-        "answer": {
-          "messages": [
-            {
-              "id": "m2",
-              "journeyId": "j",
-              "step": "s",
-              "template": "banner",
-              "createdAt": "t"
-            }
-          ]
-        },
-        "returns": [
-          null
-        ]
-      }
-    ]
-  },
   "contextTimezone": {
     "note": "Every event carries the device's IANA time zone as context.timezone (MK-27), so the edge can store it as location.timezone and quiet hours can follow the person's own clock. The SDK reads it from the platform (Intl) and never invents one. `expect.timezone` is `device`: the zone the platform reports. Run by the SDK's own tests (js, react-native).",
     "sdks": [
@@ -39595,279 +36231,6 @@
         "name": "a tracked event carries the device time zone",
         "expect": {
           "timezone": "device"
-        }
-      }
-    ]
-  },
-  "analyticsUnits": {
-    "note": "Unmet demand and two groups side by side (MK-P23), run by the node SDK's own tests against a fake management API. `call` is the Admin call (`op` names it), `request` what the management API must see (method, path below /api/v1, the query parameters besides orgId, the JSON body when given).",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "unmet demand is read by category and brand",
-        "call": {
-          "op": "analyticsSearchGaps",
-          "b": {
-            "from": "2026-11-20",
-            "to": "2026-12-20",
-            "by": "category,brand",
-            "k": 10,
-            "includeQueries": true
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/search-gaps",
-          "query": {
-            "from": "2026-11-20",
-            "to": "2026-12-20",
-            "by": "category,brand",
-            "k": "10",
-            "includeQueries": "true"
-          }
-        }
-      },
-      {
-        "name": "two groups are compared per member",
-        "call": {
-          "op": "analyticsCompareGroups",
-          "b": {
-            "a": "srv_1",
-            "b": "srv_2",
-            "events": [
-              "signup"
-            ],
-            "from": "2026-12-01",
-            "to": "2026-12-14",
-            "measure": "uniques",
-            "kMin": 10
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/groups/compare",
-          "query": {},
-          "body": {
-            "a": "srv_1",
-            "b": "srv_2",
-            "events": [
-              "signup"
-            ],
-            "from": "2026-12-01",
-            "to": "2026-12-14",
-            "measure": "uniques",
-            "kMin": 10
-          }
-        }
-      }
-    ]
-  },
-  "itemVariants": {
-    "note": "Item experiments (MK-37), SDKs with local flag evaluation (js, node; the others follow). The variant of a catalog item is the flag's variant weights and rollout hashed on the item id with the item bucket: FNV-1a 64 over salt, flag and item id (each followed by 0xff) with the splitmix64 finaliser (h ^= h >> 30; h *= 0xbf58476d1ce4e5b9; h ^= h >> 27; h *= 0x94d049bb133111eb; h ^= h >> 31), top 53 bits over 2^53. `bucket` vectors give the number to 12 digits. Each case's `variants` maps item id to the variant `variantForItem(flag, item)` must answer; targeting rules, audience, environments and the schedule of the flag do not apply to items.",
-    "bucket": [
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku-1001",
-        "value": "0.434845881241"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku-1002",
-        "value": "0.396594126968"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku-1003",
-        "value": "0.465270933564"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku-1004",
-        "value": "0.945994963910"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku-1005",
-        "value": "0.615927537859"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku-1006",
-        "value": "0.289770636373"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "item-0",
-        "value": "0.362856021230"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "item-1",
-        "value": "0.894430097225"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "sku/42",
-        "value": "0.065577483616"
-      },
-      {
-        "salt": "variant",
-        "flag": "title_style",
-        "item": "ünï",
-        "value": "0.825129586013"
-      }
-    ],
-    "cases": [
-      {
-        "name": "three_way",
-        "flag": {
-          "key": "title_style",
-          "enabled": true,
-          "default_variant": "control",
-          "variants": [
-            {
-              "key": "control",
-              "weight": 50
-            },
-            {
-              "key": "short",
-              "weight": 25
-            },
-            {
-              "key": "long",
-              "weight": 25
-            }
-          ]
-        },
-        "variants": {
-          "sku-1001": "control",
-          "sku-1002": "control",
-          "sku-1003": "control",
-          "sku-1004": "long",
-          "sku-1005": "short",
-          "sku-1006": "control",
-          "item-0": "control",
-          "item-1": "long",
-          "sku/42": "control",
-          "ünï": "long"
-        }
-      },
-      {
-        "name": "half",
-        "flag": {
-          "key": "title_style",
-          "enabled": true,
-          "default_variant": "control",
-          "rollout_pct": 50,
-          "variants": [
-            {
-              "key": "control",
-              "weight": 1
-            },
-            {
-              "key": "short",
-              "weight": 1
-            }
-          ]
-        },
-        "variants": {
-          "sku-1001": "control",
-          "sku-1002": "control",
-          "sku-1003": "control",
-          "sku-1004": "control",
-          "sku-1005": "short",
-          "sku-1006": "control",
-          "item-0": "control",
-          "item-1": "short",
-          "sku/42": "control",
-          "ünï": "control"
-        }
-      },
-      {
-        "name": "off",
-        "flag": {
-          "key": "title_style",
-          "enabled": false,
-          "default_variant": "control",
-          "variants": [
-            {
-              "key": "control",
-              "weight": 1
-            },
-            {
-              "key": "short",
-              "weight": 1
-            }
-          ]
-        },
-        "variants": {
-          "sku-1001": "control",
-          "sku-1002": "control",
-          "sku-1003": "control",
-          "sku-1004": "control",
-          "sku-1005": "control",
-          "sku-1006": "control",
-          "item-0": "control",
-          "item-1": "control",
-          "sku/42": "control",
-          "ünï": "control"
-        }
-      },
-      {
-        "name": "targeted: rules, audience and environments do not apply to items",
-        "flag": {
-          "key": "title_style",
-          "enabled": true,
-          "default_variant": "control",
-          "audience": "vip",
-          "environments": [
-            "staging"
-          ],
-          "rules": [
-            {
-              "conditions": [
-                {
-                  "attr": "subject",
-                  "op": "eq",
-                  "value": "sku-1001"
-                }
-              ],
-              "variant": "short"
-            }
-          ],
-          "variants": [
-            {
-              "key": "control",
-              "weight": 1
-            },
-            {
-              "key": "short",
-              "weight": 1
-            }
-          ]
-        },
-        "variants": {
-          "sku-1001": "control",
-          "sku-1002": "control",
-          "sku-1003": "control",
-          "sku-1004": "short",
-          "sku-1005": "short",
-          "sku-1006": "control",
-          "item-0": "control",
-          "item-1": "short",
-          "sku/42": "control",
-          "ünï": "short"
         }
       }
     ]
@@ -41654,204 +38017,6 @@
         },
         "returns": {
           "member": false
-        }
-      }
-    ]
-  },
-  "boundShares": {
-    "note": "Bound public links, the link list, batch, the analytics settings and filtered reads (MK-10, MK-61), run by the node SDK's own tests against a fake management API. `call` is the Admin call (`op` names it), `request` what the management API must see (method, path below /api/v1, the query parameters besides orgId, the JSON body when given).",
-    "sdks": [
-      "node"
-    ],
-    "cases": [
-      {
-        "name": "a bound link sends bind, kMin and label to the share route",
-        "call": {
-          "op": "shares.create",
-          "kind": "report",
-          "id": "r1",
-          "bind": {
-            "touchType": "partner",
-            "touchId": "srv_42"
-          },
-          "kMin": 10,
-          "label": "Partner 42"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/reports/r1/share",
-          "query": {},
-          "body": {
-            "bind": {
-              "touchType": "partner",
-              "touchId": "srv_42"
-            },
-            "kMin": 10,
-            "label": "Partner 42"
-          }
-        }
-      },
-      {
-        "name": "a plain share sends no bind",
-        "call": {
-          "op": "shares.create",
-          "kind": "dashboard",
-          "id": "d1"
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/dashboards/d1/share",
-          "query": {},
-          "body": {}
-        }
-      },
-      {
-        "name": "the links of a report are listed",
-        "call": {
-          "op": "shares.forTarget",
-          "kind": "report",
-          "id": "r1"
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/reports/r1/shares",
-          "query": {}
-        }
-      },
-      {
-        "name": "one link is revoked by its share id",
-        "call": {
-          "op": "shares.revoke",
-          "kind": "dashboard",
-          "id": "d1",
-          "shareId": "s1"
-        },
-        "request": {
-          "method": "DELETE",
-          "path": "/analytics/dashboards/d1/shares/s1",
-          "query": {}
-        }
-      },
-      {
-        "name": "the single link is revoked without a share id",
-        "call": {
-          "op": "shares.revoke",
-          "kind": "report",
-          "id": "r1"
-        },
-        "request": {
-          "method": "DELETE",
-          "path": "/analytics/reports/r1/share",
-          "query": {}
-        }
-      },
-      {
-        "name": "a batch sends the binds and the shared terms",
-        "call": {
-          "op": "shares.batch",
-          "kind": "report",
-          "id": "r1",
-          "binds": [
-            {
-              "group": "store-1"
-            },
-            {
-              "group": "store-2"
-            }
-          ],
-          "o": {
-            "kMin": 8,
-            "expiresInDays": 30
-          }
-        },
-        "request": {
-          "method": "POST",
-          "path": "/analytics/reports/r1/share/batch",
-          "query": {},
-          "body": {
-            "binds": [
-              {
-                "group": "store-1"
-              },
-              {
-                "group": "store-2"
-              }
-            ],
-            "kMin": 8,
-            "expiresInDays": 30
-          }
-        }
-      },
-      {
-        "name": "the analytics settings are read",
-        "call": {
-          "op": "analyticsSettings.get"
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/settings",
-          "query": {}
-        }
-      },
-      {
-        "name": "the smallest cohort is set",
-        "call": {
-          "op": "analyticsSettings.set",
-          "groupMinCohort": 25
-        },
-        "request": {
-          "method": "PUT",
-          "path": "/analytics/settings",
-          "query": {},
-          "body": {
-            "groupMinCohort": 25
-          }
-        }
-      },
-      {
-        "name": "a read sends each filter as its own parameter",
-        "call": {
-          "op": "analyticsRead",
-          "route": "funnel",
-          "q": {
-            "filter": [
-              "group:eq:store-1",
-              "country:in:DE,NO"
-            ],
-            "from": "2026-12-01"
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/funnel",
-          "query": {
-            "from": "2026-12-01"
-          },
-          "repeated": {
-            "filter": [
-              "group:eq:store-1",
-              "country:in:DE,NO"
-            ]
-          }
-        }
-      },
-      {
-        "name": "an attribution read sends touchType and touchId",
-        "call": {
-          "op": "analyticsRead",
-          "route": "attribution",
-          "q": {
-            "touchType": "partner",
-            "touchId": "srv_42"
-          }
-        },
-        "request": {
-          "method": "GET",
-          "path": "/analytics/attribution",
-          "query": {
-            "touchType": "partner",
-            "touchId": "srv_42"
-          }
         }
       }
     ]

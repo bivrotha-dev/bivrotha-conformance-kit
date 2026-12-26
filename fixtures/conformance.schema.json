@@ -33,7 +33,6 @@
           },
           "additionalProperties": false
         },
-        "bucket": { "type": "array", "description": "Flag bucketing vectors that pin the SDKs to the engine." },
         "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stepCase" } },
         "requiresNote": { "type": "string" },
         "rulesNote": { "type": "string" },
